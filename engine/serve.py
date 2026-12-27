@@ -30,7 +30,7 @@ for _stream in (sys.stdout, sys.stderr):  # ✓ and accented names on a Windows 
 
 VERSION = "2.5.2"
 MARK = f"gmskit-engine/{VERSION}"  # X-Engine header: tells scripts/engine.py this engine from others
-REPO = "https://github.com/Mahanaicoach/google-maps-scraper-kit"
+REPO = "https://github.com/z-Dimi/SearchingMaps"
 # The web UI's What and Where boxes offer only these, so nobody searches for a business type or a
 # place that does not exist: presets/business-types.json (hand-picked; add a niche there) and
 # presets/cities.tsv.gz (GeoNames cities1000, CC BY 4.0: name, region, country code, lat, lon, biggest first).

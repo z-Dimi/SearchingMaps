@@ -932,7 +932,7 @@ def real_email(e):
     local, _, dom = e.rpartition("@")
     return (bool(EMAIL_RE.fullmatch(e)) and not e.endswith(JUNK_SUFFIX) and local not in JUNK_LOCAL
             and not TOKEN.fullmatch(local) and not junk_domain(dom))
-UA = "Mozilla/5.0 (compatible; google-maps-scraper-kit; +https://github.com/Mahanaicoach/google-maps-scraper-kit)"
+UA = "Mozilla/5.0 (compatible; SearchingMaps; +https://github.com/z-Dimi/SearchingMaps)"
 # The same patterns as scripts/scrape.py --socials (a test keeps them in step).
 SOCIAL_RE = {
     "instagram": re.compile(r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]+)", re.I),

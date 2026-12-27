@@ -46,7 +46,7 @@ If someone shared the folder with you, `cd` into it:
 ```bash
 cd google-maps-scraper-kit
 ```
-To clone it from GitHub instead: `git clone https://github.com/Mahanaicoach/google-maps-scraper-kit.git && cd google-maps-scraper-kit`.
+To clone it from GitHub instead: `git clone https://github.com/z-Dimi/SearchingMaps.git && cd SearchingMaps`.
 
 Create your local config. This step is optional, because the defaults work as they are:
 ```bash
