@@ -23,17 +23,18 @@ export function initJobs() {
     refresh();
   }
 
+  let shown = null;  // the list's JSON on screen: redrawing only on change keeps keyboard focus
+
   async function refresh() {
     try {
-      const list = await (await api('GET', '/api/v1/jobs')).json() || [];
-      const body = $('jobs');
-      body.replaceChildren(...list.map(job => jobCard(job, {onDownload: download, onDelete: remove})));
-      if (!list.length) {
-        const row = el('tr'), cell = el('td', 'soft', 'No jobs yet. Start a search above.');
-        cell.colSpan = 4;
-        row.appendChild(cell);
-        body.appendChild(row);
-      }
+      const text = await (await api('GET', '/api/v1/jobs')).text();
+      if (text === shown) return;
+      const list = JSON.parse(text) || [];
+      const cards = list.map(job => jobCard(job, {onDownload: download, onDelete: remove}));
+      if (shown === null) for (const card of cards) card.classList.add('enter');  // fade in once, on arrival
+      if (!list.length) cards.push(el('li', 'card empty', 'No jobs yet. Start a search above.'));
+      $('jobs').replaceChildren(...cards);
+      shown = text;
     } catch (e) {
       say(e.message, 'bad');
     }

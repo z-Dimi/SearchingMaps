@@ -1,47 +1,55 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google Maps Scraper Kit</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%230b7a5b%27 d=%27M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z%27/%3E%3C/svg%3E">
+<title>SearchingMaps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23D4232D%27 d=%27M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/ui/css/tokens.css">
 <link rel="stylesheet" href="/ui/css/base.css">
 <link rel="stylesheet" href="/ui/css/layout.css">
 <link rel="stylesheet" href="/ui/css/components.css">
-</head><body><main>
-<header class="top"><h1>Google Maps Scraper Kit</h1>
-<nav><span class="mono">v__VERSION__</span></nav></header>
-<section aria-labelledby="h-new"><h2 id="h-new">New search</h2>
-<form id="f">
-  <div class="ww">
-    <div class="pick"><label for="what">What</label><div class="box">
-      <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+</head><body>
+<header class="topbar"><div class="wrap">
+  <span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>SearchingMaps</span>
+  <span class="version">v__VERSION__</span>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <h1>Find businesses on Google Maps</h1>
+  <p>Pick what and where, and download names, phones, websites, emails and social profiles.</p>
+</section>
+
+<section class="card" aria-labelledby="h-new">
+<div class="section-head"><h2 id="h-new">New search</h2></div>
+<form id="f" class="form">
+  <div class="columns">
+    <div class="field"><label for="what">What</label><div class="combo">
+      <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="what" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="what-opts"
           autocomplete="off" placeholder="e.g. Dentists"></div>
       <ul class="opts" id="what-opts" role="listbox" aria-label="Business types" hidden></ul></div>
-      <div class="row tags" id="whats"></div></div>
-    <div class="pick"><label for="where">Where</label><div class="box">
-      <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      <div class="tags" id="whats"></div></div>
+    <div class="field"><label for="where">Where</label><div class="combo">
+      <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
         <circle cx="12" cy="9.5" r="2.5"/></svg>
         <input id="where" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-opts"
           autocomplete="off" placeholder="e.g. Austin"></div>
       <ul class="opts" id="where-opts" role="listbox" aria-label="Cities" hidden></ul></div>
-      <div class="row tags" id="wheres"></div></div>
+      <div class="tags" id="wheres"></div></div>
   </div>
-  <p class="hint soft">Pick from the lists; add as many as you like. Each business type is searched in each city, one job per city.</p>
+  <p class="hint">Pick from the lists; add as many as you like. Each business type is searched in each city, one job per city.</p>
+
   <fieldset class="collect"><legend>Collect</legend>
     <label class="chip"><input type="checkbox" id="email" checked> Emails</label>
     <div class="collect-choice">
       <label class="chip"><input type="checkbox" id="socials" checked> Social accounts</label>
-      <button type="button" class="info-button" popovertarget="socials-help"
-        aria-label="About social accounts and scrape speed"
-        title="Finds social profile links on business websites. Website checks may slow the scrape."><span aria-hidden="true">!</span></button>
+      <button type="button" class="btn btn-secondary btn-icon info-button" popovertarget="socials-help"
+        aria-label="About social accounts and scrape speed">?</button>
     </div>
     <div class="collect-choice">
-      <label class="chip"><input type="checkbox" id="browser-sites"> Render websites (Playwright)</label>
-      <button type="button" class="info-button" popovertarget="browser-help"
-        aria-label="About website rendering and scrape speed"
-        title="Retries websites with a browser. This can slow the scrape; enable only when needed."><span aria-hidden="true">!</span></button>
+      <label class="chip"><input type="checkbox" id="browser-sites"> Render websites</label>
+      <button type="button" class="btn btn-secondary btn-icon info-button" popovertarget="browser-help"
+        aria-label="About website rendering and scrape speed">?</button>
     </div>
     <div id="socials-help" class="info-note" popover role="note" aria-label="Social account collection">
       <strong>Social accounts</strong>
@@ -51,36 +59,41 @@
     </div>
     <div id="browser-help" class="info-note" popover role="note" aria-label="Website rendering speed">
       <strong>Render websites</strong>
-      <p>Retries websites when the quick website check finds no email addresses or social profile links.</p>
+      <p>Retries websites when the quick website check finds no email addresses or social profile links. Needs Playwright installed.</p>
       <p>This can slow the scrape. Browser retries share a 30-second budget per job, plus cleanup time. Leave this off for the fastest run.</p>
     </div>
   </fieldset>
-  <details><summary>Location and language</summary><div class="body">
-    <p class="wide soft">Each job centres the map on its city.</p>
-    <label for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
-    <label for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}"></label>
-    <label for="country"><span>Country <span class="soft">optional</span></span><input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
+
+  <details><summary>Location and language</summary><div class="fields">
+    <p class="wide hint">Each job centres the map on its city.</p>
+    <label class="field" for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
+    <label class="field" for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}"></label>
+    <label class="field" for="country">Country (optional)<input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
   </div></details>
-  <details><summary>Advanced options</summary><div class="body">
-    <label for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5">
-      <span class="soft">About 20 places each.</span></label>
-    <label for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600"></label>
-    <label for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
-      <span class="soft">0 to 5; about 2-4 s more per place.</span></label>
+  <details><summary>Advanced options</summary><div class="fields">
+    <label class="field" for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5">
+      <span class="hint">About 20 places each.</span></label>
+    <label class="field" for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600"></label>
+    <label class="field" for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
+      <span class="hint">0 to 5; about 2-4 s more per place.</span></label>
     <label class="chip wide"><input type="checkbox" id="verify"> Check each email's domain (MX record) and drop the ones that do not exist</label>
   </div></details>
-  <details><summary>Proxies</summary><div class="body">
-    <label class="wide" for="proxies">One per line
+  <details><summary>Proxies</summary><div class="fields">
+    <label class="field wide" for="proxies">One per line
       <textarea id="proxies" rows="3" autocomplete="off" placeholder="e.g. http://user:pass@proxy.example.com:8000"></textarea>
-      <span class="soft">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
+      <span class="hint">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
       and one Google refuses goes through the next. Passwords show as ***.</span></label>
   </div></details>
-  <div class="go"><button class="primary" id="go">Start scraping</button><p id="msg" role="status" aria-live="polite"></p></div>
-  <label id="keybox" for="key" hidden>API key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
-</form></section>
-<section aria-labelledby="h-jobs"><h2 id="h-jobs">Jobs</h2>
-<div class="scroll"><table><thead><tr><th>Search</th><th>Created</th><th>Status</th><th>Results</th></tr></thead>
-<tbody id="jobs"></tbody></table></div></section>
+
+  <div class="actions"><button class="btn btn-primary" id="go">Start scraping</button><p id="msg" role="status" aria-live="polite"></p></div>
+  <label class="field" id="keybox" for="key" hidden>API key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
+</form>
+</section>
+
+<section aria-labelledby="h-jobs">
+  <div class="section-head"><h2 id="h-jobs">Jobs</h2></div>
+  <ul class="job-list" id="jobs"></ul>
+</section>
 </main>
 <script type="application/json" id="config">__CONFIG__</script>
 <script type="module" src="/ui/js/main.js"></script></body></html>

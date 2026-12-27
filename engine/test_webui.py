@@ -42,6 +42,13 @@ class Assets(test_engine.Server):
         self.assertEqual(self.call("GET", "/api/docs")[0], 200)
 
 
+    def test_css_uses_inter_and_the_tokens(self):
+        tokens = self.call("GET", "/ui/css/tokens.css")[1].decode()
+        for decl in ("--color-bg: #0A0A0B", "--color-primary: #D4232D", "--radius-lg: 16px", "--space-xl: 24px"):
+            self.assertIn(decl, tokens)
+        self.assertIn('font-family: "Inter"', self.call("GET", "/ui/css/base.css")[1].decode())
+
+
 class AssetsWithKey(test_engine.Server):
     key = "s3cret"
 

@@ -2,8 +2,8 @@
 import {el} from '../dom.js';
 import {describeProgress, translateMessage} from '../format.js';
 
-function action(container, label, name, run) {
-  const button = el('button', '', label);
+function action(container, label, name, style, run) {
+  const button = el('button', 'btn ' + style, label);
   button.type = 'button';
   button.dataset.action = name;
   button.addEventListener('click', run);
@@ -11,34 +11,34 @@ function action(container, label, name, run) {
 }
 
 export function jobCard(job, {onDownload, onDelete}) {
-  const row = el('tr', 'job-card');
-  const name = el('td', '', job.Name);
-  if (job.Error) name.appendChild(el('div', 'note', translateMessage(job.Error)));
-
-  const date = new Date(job.Date);  // shown in this computer's time zone
-  const when = el('td', 'when', isNaN(date) ? job.Date : date.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}));
-
+  const card = el('li', 'card job-card');
   const progress = job.Progress || {}, {state, detail} = describeProgress(job);
-  const status = el('td');
-  status.appendChild(el('div', 'state ' + job.Status, state));
-  if (detail) status.appendChild(el('div', 'count', detail));
+
+  const title = el('div', 'job-title');
+  const date = new Date(job.Date);  // shown in this computer's time zone
+  title.append(el('div', 'job-name', job.Name),
+    el('div', 'job-date', isNaN(date) ? job.Date : date.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})));
+  const top = el('div', 'job-top');
+  top.append(title, el('span', 'state ' + job.Status, state));
+  card.appendChild(top);
+
   if (job.Status === 'working') {
     const bar = el('progress');
     bar.max = 100;
     bar.value = progress.percent || 0;
     bar.setAttribute('aria-label', 'Progress of ' + job.Name);
-    status.appendChild(bar);
+    card.appendChild(bar);
   }
+  if (detail) card.appendChild(el('div', 'job-detail', detail));
+  if (job.Error) card.appendChild(el('div', 'note', translateMessage(job.Error)));
 
-  const last = el('td'), actions = el('div', 'row');
-  last.appendChild(actions);
+  const actions = el('div', 'job-actions');
   if (job.Status !== 'pending' || progress.places) {
-    action(actions, 'Leads CSV', 'leads', () => onDownload(job, 'leads'));
-    action(actions, 'Full CSV', 'csv', () => onDownload(job, 'csv'));
-    action(actions, 'JSON', 'json', () => onDownload(job, 'json'));
+    action(actions, 'Leads CSV', 'leads', 'btn-secondary', () => onDownload(job, 'leads'));
+    action(actions, 'Full CSV', 'csv', 'btn-secondary', () => onDownload(job, 'csv'));
+    action(actions, 'JSON', 'json', 'btn-secondary', () => onDownload(job, 'json'));
   }
-  action(actions, 'Delete', 'delete', () => onDelete(job));
-
-  row.append(name, when, status, last);
-  return row;
+  action(actions, 'Delete', 'delete', 'btn-ghost', () => onDelete(job));
+  card.appendChild(actions);
+  return card;
 }

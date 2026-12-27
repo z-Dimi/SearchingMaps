@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The web UI in a real headless Chrome, against a real engine whose worker is not started (jobs stay
 queued, nothing is scraped). Skipped when this machine has no Chrome."""
-import json, os, shutil, sys, tempfile, threading, unittest
+import json, os, shutil, sys, tempfile, threading, time, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import browser, jobs, serve  # noqa: E402
@@ -96,6 +96,23 @@ class Live(unittest.TestCase):
         (job,) = self.store.all()
         self.assertEqual(job["Data"]["keywords"], ["Dentists in Austin, Texas, US"])
         self.assertEqual(self.js("__errors"), [])
+
+    def test_no_horizontal_scroll_at_375px(self):
+        jid = self.create_job("x" * 200)
+        self.fail_job(jid, "y" * 400)
+        self.page.send("Emulation.setDeviceMetricsOverride",
+                       {"width": 375, "height": 812, "deviceScaleFactor": 1, "mobile": True})
+        self.open()
+        self.wait("!!document.querySelector('.job-card')")
+        self.assertLessEqual(self.js("document.documentElement.scrollWidth"), 375)
+
+    def test_refresh_keeps_keyboard_focus(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("window.__button = document.querySelector('.job-card button'); __button.focus()")
+        time.sleep(3.5)  # one refresh of the list
+        self.assertTrue(self.js("document.activeElement === __button"))
 
 
 if __name__ == "__main__":
