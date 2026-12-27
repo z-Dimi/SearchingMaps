@@ -114,6 +114,57 @@ class Live(unittest.TestCase):
         time.sleep(3.5)  # one refresh of the list
         self.assertTrue(self.js("document.activeElement === __button"))
 
+    def test_enter_in_modal_does_not_start_a_search(self):
+        self.open()
+        self.pick("Dentists", "Austin")
+        self.js("document.querySelector('[data-open=dlg-advanced]').click()")
+        self.js("document.querySelector('[data-tab=panel-advanced]').click()")
+        self.press_enter("#depth")
+        self.assertFalse(self.js("document.querySelector('#dlg-advanced').open"))
+        time.sleep(0.5)
+        self.assertEqual(self.store.all(), [])
+
+    def test_invalid_field_opens_the_modal(self):
+        self.open()
+        self.pick("Dentists", "Austin")
+        self.js("document.querySelector('#depth').value = ''; document.querySelector('#go').click()")
+        self.wait("document.querySelector('#dlg-advanced').open")
+        self.assertFalse(self.js("document.querySelector('#panel-advanced').hidden"))
+        self.assertEqual(self.store.all(), [])
+
+    def test_confirm_deletes_the_clicked_job(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("document.querySelector('.job-card [data-action=delete]').click()")
+        other = self.create_job("busca B")
+        time.sleep(3.5)  # the list redraws under the open modal
+        self.js("document.querySelector('#dlg-confirm [data-confirm]').click()")
+        self.wait("!document.querySelector('#jobs').textContent.includes('busca A')")
+        self.assertEqual([j["ID"] for j in self.store.all()], [other])
+
+    def test_cancel_keeps_the_job(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("document.querySelector('.job-card [data-action=delete]').click()")
+        self.js("document.querySelector('#dlg-confirm [data-close]').click()")
+        time.sleep(0.5)
+        self.assertEqual(len(self.store.all()), 1)
+
+    def test_a_key_is_asked_in_a_modal_that_stays_closed_once_closed(self):
+        for s in self.servers:
+            s.api_key = "s3cret"
+        self.open()
+        self.wait("document.querySelector('#dlg-key').open")
+        self.js("document.querySelector('#dlg-key [data-close]').click()")
+        time.sleep(3.5)  # the next poll is refused again
+        self.assertFalse(self.js("document.querySelector('#dlg-key').open"))
+        self.create_job("busca A")
+        self.js("document.querySelector('[data-open=dlg-key]').click()")
+        self.js("const k = document.querySelector('#key'); k.value = 's3cret'; k.dispatchEvent(new Event('change'))")
+        self.wait("document.querySelector('#jobs').textContent.includes('busca A')")
+
 
 if __name__ == "__main__":
     unittest.main()

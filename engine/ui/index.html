@@ -9,7 +9,8 @@
 </head><body>
 <header class="topbar"><div class="wrap">
   <span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>SearchingMaps</span>
-  <span class="version">v__VERSION__</span>
+  <span class="topbar-end"><button type="button" class="btn btn-ghost" id="open-key" data-open="dlg-key" aria-haspopup="dialog" hidden>API key</button>
+    <span class="version">v__VERSION__</span></span>
 </div></header>
 <main class="wrap">
 <section class="hero">
@@ -43,50 +44,52 @@
     <label class="chip"><input type="checkbox" id="email" checked> Emails</label>
     <div class="collect-choice">
       <label class="chip"><input type="checkbox" id="socials" checked> Social accounts</label>
-      <button type="button" class="btn btn-secondary btn-icon info-button" popovertarget="socials-help"
+      <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-socials-help" aria-haspopup="dialog"
         aria-label="About social accounts and scrape speed">?</button>
     </div>
     <div class="collect-choice">
       <label class="chip"><input type="checkbox" id="browser-sites"> Render websites</label>
-      <button type="button" class="btn btn-secondary btn-icon info-button" popovertarget="browser-help"
+      <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-browser-help" aria-haspopup="dialog"
         aria-label="About website rendering and scrape speed">?</button>
-    </div>
-    <div id="socials-help" class="info-note" popover role="note" aria-label="Social account collection">
-      <strong>Social accounts</strong>
-      <p>Finds Instagram, Facebook, LinkedIn, TikTok, YouTube and X profile links on each business website.</p>
-      <p>Website checks may slow the scrape compared with collecting Maps listings alone. Pages already fetched for emails are reused.</p>
-      <p>Turn this option off when you do not need social accounts.</p>
-    </div>
-    <div id="browser-help" class="info-note" popover role="note" aria-label="Website rendering speed">
-      <strong>Render websites</strong>
-      <p>Retries websites when the quick website check finds no email addresses or social profile links. Needs Playwright installed.</p>
-      <p>This can slow the scrape. Browser retries share a 30-second budget per job, plus cleanup time. Leave this off for the fastest run.</p>
     </div>
   </fieldset>
 
-  <details><summary>Location and language</summary><div class="fields">
-    <p class="wide hint">Each job centres the map on its city.</p>
-    <label class="field" for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
-    <label class="field" for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}"></label>
-    <label class="field" for="country">Country (optional)<input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
-  </div></details>
-  <details><summary>Advanced options</summary><div class="fields">
-    <label class="field" for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5">
-      <span class="hint">About 20 places each.</span></label>
-    <label class="field" for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600"></label>
-    <label class="field" for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
-      <span class="hint">0 to 5; about 2-4 s more per place.</span></label>
-    <label class="chip wide"><input type="checkbox" id="verify"> Check each email's domain (MX record) and drop the ones that do not exist</label>
-  </div></details>
-  <details><summary>Proxies</summary><div class="fields">
-    <label class="field wide" for="proxies">One per line
-      <textarea id="proxies" rows="3" autocomplete="off" placeholder="e.g. http://user:pass@proxy.example.com:8000"></textarea>
-      <span class="hint">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
-      and one Google refuses goes through the next. Passwords show as ***.</span></label>
-  </div></details>
+  <div class="actions">
+    <button class="btn btn-primary" id="go">Start scraping</button>
+    <button type="button" class="btn btn-secondary" data-open="dlg-advanced" aria-haspopup="dialog">Advanced settings</button>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </div>
 
-  <div class="actions"><button class="btn btn-primary" id="go">Start scraping</button><p id="msg" role="status" aria-live="polite"></p></div>
-  <label class="field" id="keybox" for="key" hidden>API key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
+  <dialog class="modal" id="dlg-advanced" aria-labelledby="h-advanced">
+    <div class="modal-head"><h2 id="h-advanced">Advanced settings</h2>
+      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="btn tab" role="tab" data-tab="panel-location" aria-controls="panel-location" aria-selected="true">Location</button>
+      <button type="button" class="btn tab" role="tab" data-tab="panel-advanced" aria-controls="panel-advanced" aria-selected="false">Advanced</button>
+      <button type="button" class="btn tab" role="tab" data-tab="panel-proxies" aria-controls="panel-proxies" aria-selected="false">Proxies</button>
+    </div>
+    <div class="fields" id="panel-location" role="tabpanel">
+      <p class="wide hint">Each job centres the map on its city.</p>
+      <label class="field" for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
+      <label class="field" for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}" required></label>
+      <label class="field" for="country">Country (optional)<input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
+    </div>
+    <div class="fields" id="panel-advanced" role="tabpanel" hidden>
+      <label class="field" for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5" required>
+        <span class="hint">About 20 places each.</span></label>
+      <label class="field" for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600" required></label>
+      <label class="field" for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
+        <span class="hint">0 to 5; about 2-4 s more per place.</span></label>
+      <label class="chip wide"><input type="checkbox" id="verify"> Check each email's domain (MX record) and drop the ones that do not exist</label>
+    </div>
+    <div class="fields" id="panel-proxies" role="tabpanel" hidden>
+      <label class="field wide" for="proxies">One per line
+        <textarea id="proxies" rows="4" autocomplete="off" placeholder="e.g. http://user:pass@proxy.example.com:8000"></textarea>
+        <span class="hint">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
+        and one Google refuses goes through the next. Passwords show as ***.</span></label>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Done</button></div>
+  </dialog>
 </form>
 </section>
 
@@ -95,5 +98,40 @@
   <ul class="job-list" id="jobs"></ul>
 </section>
 </main>
+
+<dialog class="modal" id="dlg-socials-help" aria-labelledby="h-socials-help">
+  <div class="modal-head"><h2 id="h-socials-help">Social accounts</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body">
+    <p>Finds Instagram, Facebook, LinkedIn, TikTok, YouTube and X profile links on each business website.</p>
+    <p>Website checks may slow the scrape compared with collecting Maps listings alone. Pages already fetched for emails are reused.</p>
+    <p>Turn this option off when you do not need social accounts.</p>
+  </div>
+</dialog>
+
+<dialog class="modal" id="dlg-browser-help" aria-labelledby="h-browser-help">
+  <div class="modal-head"><h2 id="h-browser-help">Render websites</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body">
+    <p>Retries websites when the quick website check finds no email addresses or social profile links. Needs Playwright installed.</p>
+    <p>This can slow the scrape. Browser retries share a 30-second budget per job, plus cleanup time. Leave this off for the fastest run.</p>
+  </div>
+</dialog>
+
+<dialog class="modal" id="dlg-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <h2 id="confirm-title"></h2>
+  <p class="muted" id="confirm-message"></p>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+    <button type="button" class="btn btn-primary" data-confirm></button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="dlg-key" aria-labelledby="h-key">
+  <div class="modal-head"><h2 id="h-key">API key</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+  <label class="field" for="key">This engine needs its key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
+  <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Done</button></div>
+</dialog>
 <script type="application/json" id="config">__CONFIG__</script>
 <script type="module" src="/ui/js/main.js"></script></body></html>

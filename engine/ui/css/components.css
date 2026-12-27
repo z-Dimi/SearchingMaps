@@ -76,17 +76,6 @@
 .collect legend { float: left; margin-right: var(--space-sm); font: var(--text-label); color: var(--color-muted); }
 .collect-choice { display: flex; align-items: center; gap: var(--space-xs); }
 .info-button { width: 32px; min-height: 32px; font-weight: 700; }
-.info-note[popover] {
-  width: min(360px, calc(100vw - 32px)); padding: var(--space-xl); color: var(--color-text); line-height: 1.6;
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay);
-}
-.info-note p { margin-top: var(--space-sm); }
-details { border-top: 1px solid var(--color-border); }
-summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font: var(--text-label); cursor: pointer; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-size: 1.25rem; color: var(--color-muted); }
-details[open] summary::after { content: "\2212"; }
-details .fields { padding: var(--space-sm) 0 var(--space-lg); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); }
 #msg { min-height: 1.5em; font: var(--text-label); overflow-wrap: anywhere; }
 #msg.ok { color: var(--color-text); }
@@ -99,6 +88,7 @@ details .fields { padding: var(--space-sm) 0 var(--space-lg); }
 }
 .modal[open] { animation: fade-in var(--speed-base) ease-out; }
 .modal::backdrop { background: rgb(0 0 0 / .65); backdrop-filter: blur(4px); }
+#confirm-message { margin-top: var(--space-sm); overflow-wrap: anywhere; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .modal-body { display: grid; gap: var(--space-md); }
 .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-xl); }

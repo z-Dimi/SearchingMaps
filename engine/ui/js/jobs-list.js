@@ -3,6 +3,7 @@ import {api} from './api.js';
 import {$, el, say} from './dom.js';
 import {fileName} from './format.js';
 import {jobCard} from './components/job-card.js';
+import {confirmDialog} from './components/modal.js';
 
 async function download(job, format) {
   const response = await api('GET', '/api/v1/jobs/' + job.ID + '/download' + (format === 'csv' ? '' : '?format=' + format));
@@ -17,7 +18,9 @@ async function download(job, format) {
 
 export function initJobs() {
   async function remove(job) {
-    if (!confirm('Delete this job and its results?')) return;
+    const yes = await confirmDialog({title: 'Delete this job?', message: job.Name + ' and its results will be removed.',
+      confirmLabel: 'Delete'});
+    if (!yes) return;
     const response = await api('DELETE', '/api/v1/jobs/' + job.ID);
     say(response.ok ? 'Deleted.' : 'Could not delete it.', response.ok ? 'ok' : 'bad');
     refresh();

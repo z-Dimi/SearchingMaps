@@ -3,6 +3,7 @@ import {api} from './api.js';
 import {$, say} from './dom.js';
 import {createCombobox} from './components/combobox.js';
 import {renderTags} from './components/tags.js';
+import {openModal, showTab} from './components/modal.js';
 
 const notInList = text => say('"' + text + '" is not in the list. Type a few letters, then pick from it.', 'bad');
 
@@ -70,6 +71,19 @@ export function initSearchForm({types, categories, onStarted}) {
     return body;
   }
 
+  function showInvalid() {  // a field in a closed modal cannot be focused: open its modal and tab first
+    const field = [...$('f').elements].find(e => e.willValidate && !e.checkValidity());
+    if (!field) return false;
+    const panel = field.closest('[role=tabpanel]');
+    if (panel) {
+      showTab(panel.id);
+      openModal(panel.closest('dialog'));
+    }
+    field.reportValidity();
+    return true;
+  }
+
+  $('f').noValidate = true;  // checked by showInvalid
   $('f').addEventListener('submit', async ev => {
     ev.preventDefault();
     for (const box of [$('what'), $('where')]) {
@@ -82,6 +96,7 @@ export function initSearchForm({types, categories, onStarted}) {
       (whats.length ? $('where') : $('what')).focus();
       return say('Pick at least one business type and one city from the lists.', 'bad');
     }
+    if (showInvalid()) return;
     const go = $('go');
     go.disabled = true;
     go.textContent = 'Starting…';
