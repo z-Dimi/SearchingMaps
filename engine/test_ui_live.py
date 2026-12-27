@@ -172,7 +172,7 @@ class Live(unittest.TestCase):
         self.open()
         self.wait("!!document.querySelector('.job-card button')")
         card = self.js("document.querySelector('.job-card').textContent")
-        for text in ("Erro", "parou no tempo limite", "Excluir"):
+        for text in ("Erro", "parou no tempo limite"):
             self.assertIn(text, card)
 
     def test_modal_tabs_fit_a_375px_screen(self):
@@ -338,6 +338,83 @@ class Live(unittest.TestCase):
         self.wait("document.querySelectorAll('.job-card').length === 4")
         badges = self.js("[...document.querySelectorAll('.state')].map(b => b.textContent)")
         self.assertEqual(sorted(badges), sorted(["✅Concluído", "❌Erro", "⏸️Processando...", "⏳Na fila"]))
+
+    def test_actions_sit_on_the_right_and_delete_is_a_bin_icon(self):
+        self.job_with_a_place()
+        for width in (1280, 375):
+            self.page.send("Emulation.setDeviceMetricsOverride",
+                           {"width": width, "height": 800, "deviceScaleFactor": 1, "mobile": width < 600})
+            card_end, last_end, first_start, card_start = self.js("""(() => {
+                const card = document.querySelector('.job-card'), box = card.getBoundingClientRect();
+                const pad = parseFloat(getComputedStyle(card).paddingRight) + 1;
+                const buttons = card.querySelectorAll('.job-actions button');
+                return [box.right - pad, buttons[buttons.length - 1].getBoundingClientRect().right,
+                        buttons[0].getBoundingClientRect().left, box.left + pad]; })()""")
+            self.assertAlmostEqual(last_end, card_end, delta=1, msg=width)
+            self.assertGreater(first_start, card_start + 20, width)
+        bin_button = "document.querySelector('.job-card [data-action=delete]')"
+        self.assertEqual(self.js(f"[{bin_button}.textContent.trim(), {bin_button}.getAttribute('aria-label'), {bin_button}.title, !!{bin_button}.querySelector('svg')]"),
+                         ["", "Excluir", "Excluir", True])
+
+    def test_the_number_of_places_is_large(self):
+        jid = self.create_job("busca A")
+        self.store.update(jid, "ok", "")
+        self.store.set_progress(jid, {"keywords_done": 1, "keywords_total": 1, "places": 36, "percent": 100, "stage": "done"})
+        self.open()
+        self.wait("!!document.querySelector('.job-count')")
+        text, size, weight, spacing, family = self.js("""(e => [e.textContent, parseFloat(getComputedStyle(e).fontSize),
+            getComputedStyle(e).fontWeight, parseFloat(getComputedStyle(e).letterSpacing), getComputedStyle(e).fontFamily])
+            (document.querySelector('.job-count'))""")
+        self.assertEqual((text, weight), ("36 Lugares", "600"))
+        self.assertGreaterEqual(size, 24)
+        self.assertLess(spacing, 0)
+        self.assertTrue(family.startswith("Inter"))
+
+    def test_places_start_on_the_left_centred_in_height_beside_the_buttons(self):
+        jid = self.create_job("busca A")
+        self.store.update(jid, "ok", "")
+        self.store.set_progress(jid, {"keywords_done": 1, "keywords_total": 1, "places": 38, "percent": 100, "stage": "done"})
+        measure = """(() => { const mid = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width]; };
+            const card = document.querySelector('.job-card');
+            return [mid(card.querySelector('.job-count')), mid(card.querySelector('.job-summary')),
+                    mid(card.querySelector('.job-actions')), card.getBoundingClientRect().x]; })()"""
+        for width in (1280, 375):
+            self.page.send("Emulation.setDeviceMetricsOverride",
+                           {"width": width, "height": 800, "deviceScaleFactor": 1, "mobile": width < 600})
+            self.open()
+            self.wait("!!document.querySelector('.job-count')")
+            count, area, actions, _ = self.js(measure)
+            left = self.js("document.querySelector('.job-count').getBoundingClientRect().x - document.querySelector('.job-name').getBoundingClientRect().x")
+            self.assertAlmostEqual(left, 0, delta=1, msg=width)  # lines up with the title...
+            self.assertAlmostEqual(count[1], area[1], delta=1, msg=width)  # ...centred in height
+            if width > 600:
+                self.assertAlmostEqual(count[1], actions[1], delta=2)  # on the buttons' line
+
+    def box(self, selector):
+        return self.js(f"(r => [r.width, r.height, r.top, r.bottom])(document.querySelector('{selector}').getBoundingClientRect())")
+
+    def test_form_buttons_have_the_same_size(self):
+        for width in (1280, 375):
+            self.page.send("Emulation.setDeviceMetricsOverride",
+                           {"width": width, "height": 800, "deviceScaleFactor": 1, "mobile": width < 600})
+            self.open()
+            start, advanced = self.box("#go"), self.box("[data-open=dlg-advanced]")
+            self.assertEqual(start[:2], advanced[:2], width)
+            self.assertEqual(start[1], 48, width)
+
+    def test_no_notice_of_the_last_action_but_errors_show_below_the_buttons(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("document.querySelector('.job-card [data-action=delete]').click()")
+        self.js("document.querySelector('#dlg-confirm [data-confirm]').click()")
+        self.wait("document.querySelector('#msg').textContent === 'Busca excluída.'")
+        self.assertLessEqual(self.box("#msg")[0], 1)  # for screen readers only
+        self.js("document.querySelector('#go').click()")
+        self.wait("document.querySelector('#msg').className === 'bad'")
+        width, _, top, _ = self.box("#msg")
+        self.assertGreater(width, 100)
+        self.assertGreaterEqual(top, self.box("#go")[3])
 
 
 if __name__ == "__main__":

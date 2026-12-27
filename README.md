@@ -26,7 +26,7 @@ Escolha **o que** procurar e **onde**, e baixe uma lista com nome, telefone, sit
 avaliação e redes sociais das empresas do Google Maps. Tudo roda na sua máquina: sem assinatura, sem
 chave de API e sem instalar pacotes Python. A interface é em português, com tema escuro.
 
-![Tela do SearchingMaps](docs/screenshots/tela.png)
+![Tela inicial do SearchingMaps](docs/screenshots/inicio.png)
 
 ## Como clonar e rodar
 
@@ -102,6 +102,8 @@ Passe o mouse no **?** de cada opção para saber o que ela faz.
 | ⏸️ Processando... | buscando agora |
 | ✅ Concluído | terminou; os arquivos estão prontos |
 | ❌ Erro | falhou; o motivo aparece no card |
+
+![Buscas com o número de lugares e as ações](docs/screenshots/tela.png)
 
 ### Baixar
 

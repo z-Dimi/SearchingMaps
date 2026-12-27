@@ -14,20 +14,20 @@ export function matchTypes(types, query) {  // accents and case ignored; names t
   return [...hits.filter(([, key]) => key.startsWith(q)), ...hits.filter(([, key]) => !key.startsWith(q))].map(([name]) => name);
 }
 
-const places = n => n + (n === 1 ? ' lugar' : ' lugares');
+const places = n => n + (n === 1 ? ' Lugar' : ' Lugares');
 
 export function describeProgress(job) {
   const p = job.Progress || {}, state = LABEL[job.Status] || job.Status;
   if (job.Status === 'pending') {
-    return {state, detail: p.keywords_done ? 'retoma na busca ' + (p.keywords_done + 1) : ''};
+    return {state, detail: p.keywords_done ? 'retoma na busca ' + (p.keywords_done + 1) : '', count: p.places ? places(p.places) : ''};
   }
-  if (job.Status !== 'working') return {state, detail: p.places ? places(p.places) : ''};
+  if (job.Status !== 'working') return {state, detail: '', count: p.places ? places(p.places) : ''};
   const stage = {
     search: 'busca ' + Math.min(p.keywords_done + 1, p.keywords_total) + ' de ' + p.keywords_total,
     reviews: 'lendo avaliações' + (p.reviews_total ? ' ' + p.reviews_done + ' de ' + p.reviews_total : ''),
     websites: 'verificando sites',
   }[p.stage] || p.stage || '';
-  return {state, detail: stage + ' · ' + places(p.places || 0)};
+  return {state, detail: stage, count: places(p.places || 0)};
 }
 
 // The engine answers in English (scripts/scrape.py reads those messages), so the page translates what it

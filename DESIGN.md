@@ -36,6 +36,12 @@ typography:
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.4
+  metric:
+    fontFamily: Inter
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: -0.03em
   caption:
     fontFamily: Inter
     fontSize: 13px
@@ -117,7 +123,7 @@ variáveis em `engine/ui/css/tokens.css`.
 ## Typography
 
 Inter variável, servida pelo próprio motor (`engine/ui/fonts/`, licença OFL). `display` no título da
-página, `title` em cards e modais, `body` no texto, `label` em rótulos e botões, `caption` em apoio.
+página, `metric` no número de lugares, `title` em cards e modais, `body` no texto, `label` em rótulos e botões, `caption` em apoio.
 Números de progresso e datas usam `font-variant-numeric: tabular-nums`.
 
 ## Layout
@@ -141,9 +147,11 @@ modais, `full` para chips e barra de progresso.
 - **Botão principal:** um por tela, com degradê.
 - **Botão de destaque:** o mesmo degradê em tamanho pequeno, para "Abrir planilha" no card da busca.
 - **Ajuda:** um "?" pequeno dentro do chip; o texto aparece só ao passar o mouse ou focar.
-- **Botão secundário e fantasma:** ações de apoio (baixar, configurar, cancelar).
+- **Botão secundário e fantasma:** ações de apoio (baixar, configurar, cancelar). No formulário, "Iniciar busca"
+  e "Configurações avançadas" têm o mesmo tamanho (240 x 48 px; largura total no celular).
+- **Avisos:** só erros aparecem na tela, abaixo dos botões; confirmações ficam só para leitores de tela.
 - **Chip:** opção marcável ou item escolhido (removível).
-- **Card de busca:** nome, data, estado com ícone (✅ ❌ ⏸️ ⏳) e por extenso, progresso e ações.
+- **Card de busca:** nome, data, estado com ícone (✅ ❌ ⏸️ ⏳) e por extenso, número de lugares em destaque à esquerda, na linha das ações, progresso e ações alinhadas à direita (excluir é um ícone de lixeira).
 - **Modal:** `<dialog>` nativo, fecha com Esc, com Enter nos campos e no botão de fechar.
 
 Movimento: 150 ms em hover, 250 ms em modal, 400 ms no fade de entrada. Nada se move com
