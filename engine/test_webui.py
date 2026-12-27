@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The web UI's files and the page the engine serves. Offline: no network, no Chrome."""
-import os, re, sys, unittest
+import json, os, re, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serve  # noqa: E402
@@ -47,6 +47,28 @@ class Assets(test_engine.Server):
         for decl in ("--color-bg: #0A0A0B", "--color-primary: #D4232D", "--radius-lg: 16px", "--space-xl: 24px"):
             self.assertIn(decl, tokens)
         self.assertIn('font-family: "Inter"', self.call("GET", "/ui/css/base.css")[1].decode())
+
+
+class Portuguese(test_engine.Server):
+    def test_portuguese_types_match_the_english_list(self):
+        pt = serve.load_types(name="business-types.pt-BR.json")
+        self.assertEqual(len(pt), len(serve.load_types()))
+        self.assertEqual(len({t.lower() for t in pt}), len(pt))
+        self.assertTrue(all(t == t.strip() and 0 < len(t) <= 80 for t in pt))
+        self.assertIn("Dentistas", pt)
+
+    def test_cities_by_country(self):
+        code, body, _ = self.call("GET", "/api/v1/cities?q=&country=br")
+        self.assertEqual(code, 200)
+        self.assertEqual({c["country"] for c in json.loads(body)}, {"BR"})
+        for path in ("/api/v1/cities?q=", "/api/v1/cities?q=&country=../x", "/api/v1/cities?q=&country="):
+            self.assertEqual(json.loads(self.call("GET", path)[1])[0]["country"], "US", path)
+
+    def test_page_is_portuguese(self):
+        page = self.call("GET", "/")[1].decode()
+        for text in ('<html lang="pt-BR">', "Nova busca", "Iniciar busca", "Minhas buscas", 'id="lang" value="pt"',
+                     '"Dentistas"'):
+            self.assertIn(text, page)
 
 
 class AssetsWithKey(test_engine.Server):

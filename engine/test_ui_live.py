@@ -90,11 +90,11 @@ class Live(unittest.TestCase):
     def test_picking_and_starting_creates_one_job_per_city(self):
         self.open()
         self.wait("document.querySelector('#jobs').childElementCount > 0")
-        self.pick("Dentists", "Austin")
+        self.pick("Dentistas", "Austin")
         self.js("document.querySelector('#go').click()")
         self.wait("document.querySelector('#msg').className === 'ok'")
         (job,) = self.store.all()
-        self.assertEqual(job["Data"]["keywords"], ["Dentists in Austin, Texas, US"])
+        self.assertEqual(job["Data"]["keywords"], ["Dentistas em Austin, Texas, US"])
         self.assertEqual(self.js("__errors"), [])
 
     def test_no_horizontal_scroll_at_375px(self):
@@ -116,7 +116,7 @@ class Live(unittest.TestCase):
 
     def test_enter_in_modal_does_not_start_a_search(self):
         self.open()
-        self.pick("Dentists", "Austin")
+        self.pick("Dentistas", "Austin")
         self.js("document.querySelector('[data-open=dlg-advanced]').click()")
         self.js("document.querySelector('[data-tab=panel-advanced]').click()")
         self.press_enter("#depth")
@@ -126,7 +126,7 @@ class Live(unittest.TestCase):
 
     def test_invalid_field_opens_the_modal(self):
         self.open()
-        self.pick("Dentists", "Austin")
+        self.pick("Dentistas", "Austin")
         self.js("document.querySelector('#depth').value = ''; document.querySelector('#go').click()")
         self.wait("document.querySelector('#dlg-advanced').open")
         self.assertFalse(self.js("document.querySelector('#panel-advanced').hidden"))
@@ -164,6 +164,23 @@ class Live(unittest.TestCase):
         self.js("document.querySelector('[data-open=dlg-key]').click()")
         self.js("const k = document.querySelector('#key'); k.value = 's3cret'; k.dispatchEvent(new Event('change'))")
         self.wait("document.querySelector('#jobs').textContent.includes('busca A')")
+
+    def test_job_cards_are_portuguese(self):
+        jid = self.create_job("busca A")
+        self.fail_job(jid, "stopped at max_time; the rows found so far are kept")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        card = self.js("document.querySelector('.job-card').textContent")
+        for text in ("Falhou", "parou no tempo limite", "Excluir"):
+            self.assertIn(text, card)
+
+    def test_modal_tabs_fit_a_375px_screen(self):
+        self.page.send("Emulation.setDeviceMetricsOverride",
+                       {"width": 375, "height": 812, "deviceScaleFactor": 1, "mobile": True})
+        self.open()
+        self.wait("document.querySelector('#jobs').childElementCount > 0")
+        self.js("document.querySelector('[data-open=dlg-advanced]').click()")
+        self.assertTrue(self.js("(t => t.scrollWidth <= t.clientWidth)(document.querySelector('.tabs'))"))
 
 
 if __name__ == "__main__":

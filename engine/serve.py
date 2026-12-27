@@ -42,21 +42,22 @@ CATEGORIES = ("https://raw.githubusercontent.com/lobstrio/google-business-catego
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "presets")
 
 
-def load_types(folder=None):
+def load_types(folder=None, name="business-types.json"):
     """The What list; [] with one warning when the file is missing or broken, so the API and the scripts
     still work (only the web UI's What box is empty)."""
     try:
-        with open(os.path.join(folder or PRESETS, "business-types.json"), encoding="utf-8") as f:
+        with open(os.path.join(folder or PRESETS, name), encoding="utf-8") as f:
             types = json.load(f)
         if not isinstance(types, list) or not all(isinstance(t, str) for t in types):
             raise ValueError("not a list of names")
         return types
     except (OSError, ValueError) as e:
-        print(f"presets/business-types.json unusable ({e.__class__.__name__}): the What box will be empty", file=sys.stderr)
+        print(f"presets/{name} unusable ({e.__class__.__name__}): the What box will be empty", file=sys.stderr)
         return []
 
 
 TYPES = load_types()
+TYPES_PT = load_types(name="business-types.pt-BR.json")  # the web UI's What list, in the same order
 _cities, _cities_lock = None, threading.Lock()
 ENV_KEYS = ("SCRAPER_PORT", "SCRAPER_API_KEY", "SCRAPER_HEADLESS")
 MAX_BODY = 1 << 20
@@ -106,13 +107,13 @@ def cities():
     return _cities
 
 
-def find_cities(q, limit=20):
-    """The biggest cities whose "name, region, country" starts with q; with no q, the biggest in the US."""
+def find_cities(q, limit=20, country="US"):
+    """The biggest cities whose "name, region, country" starts with q; with no q, the biggest in `country`."""
     raw, q, out = q.strip(), fold(q), []
     if raw and not q:  # punctuation only: nothing can start with it
         return out
     for row in cities():  # ponytail: a linear scan, about 30 ms; a prefix index if lookups ever lag
-        if row.startswith(q) if q else row.endswith("\tUS"):
+        if row.startswith(q) if q else row.endswith("\t" + country):
             _, label, lat, lon, cc = row.split("\t")
             out.append({"label": label, "lat": lat, "lon": lon, "country": cc})
             if len(out) == limit:
@@ -203,7 +204,7 @@ OPENAPI = {
                                                           "?format=json for a JSON array of the same rows"}},
         "/api/v1/cities": {"get": {"summary": "Up to 20 cities for the web UI's Where box, each {label, lat, lon, "
                                               "country}: ?q=aus gives the biggest whose \"name, region, country\" "
-                                              "starts with it, no q the biggest US cities (GeoNames, CC BY 4.0)"}},
+                                              "starts with it, no q the biggest cities of ?country= (default US) (GeoNames, CC BY 4.0)"}},
         "/api/openapi.json": {"get": {"summary": "This description as OpenAPI JSON (the page at /api/docs shows it)"}},
     },
 }
@@ -348,14 +349,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, docs_page(nonce).encode(), "text/html; charset=utf-8",
                               [("Content-Security-Policy", csp)])
         if path == "/api/v1/cities":
-            return self.reply(200, find_cities(urllib.parse.parse_qs(query).get("q", [""])[0][:100]))
+            args = urllib.parse.parse_qs(query)
+            country = args.get("country", [""])[0].upper()
+            country = country if re.fullmatch("[A-Z]{2}", country) else "US"
+            return self.reply(200, find_cities(args.get("q", [""])[0][:100], country=country))
         if path == "/api/openapi.json":
             return self.reply(200, OPENAPI)
         if path == "/":
             csp = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
                    "connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; "
                    "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
-            page = webui.render_page({"version": VERSION, "types": TYPES, "categories": CATEGORIES}).encode()
+            page = webui.render_page({"version": VERSION, "types": TYPES_PT, "categories": CATEGORIES}).encode()
             return self.reply(200, page, "text/html; charset=utf-8", [("Content-Security-Policy", csp)])
         found = webui.asset(path)
         if found:

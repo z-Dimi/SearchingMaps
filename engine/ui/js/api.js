@@ -17,7 +17,7 @@ export async function api(method, path, body) {
   const response = await fetch(path, {method, headers, body: body ? JSON.stringify(body) : undefined});
   if (response.status === 401) {
     dispatchEvent(new Event('gmskit:unauthorized'));
-    throw new Error('This engine needs its API key: enter it below.');
+    throw new Error('Este motor exige a chave de API. Clique em "Chave de API".');
   }
   return response;
 }

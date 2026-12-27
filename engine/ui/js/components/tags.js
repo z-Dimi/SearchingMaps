@@ -6,7 +6,7 @@ export function renderTags(container, list) {
   list.forEach((value, i) => {
     const text = value.label || value, tag = el('button', 'tag', text + ' ×');
     tag.type = 'button';
-    tag.setAttribute('aria-label', 'Remove ' + text);
+    tag.setAttribute('aria-label', 'Remover ' + text);
     tag.addEventListener('click', () => { list.splice(i, 1); renderTags(container, list); });
     container.appendChild(tag);
   });

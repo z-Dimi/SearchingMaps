@@ -7,7 +7,7 @@ import {confirmDialog} from './components/modal.js';
 
 async function download(job, format) {
   const response = await api('GET', '/api/v1/jobs/' + job.ID + '/download' + (format === 'csv' ? '' : '?format=' + format));
-  if (!response.ok) return say('No results yet for this job.', 'bad');
+  if (!response.ok) return say('Esta busca ainda não tem resultados.', 'bad');
   const link = el('a');
   link.href = URL.createObjectURL(await response.blob());
   link.download = fileName(job) + (format === 'leads' ? '-leads.csv' : '.' + format);
@@ -18,11 +18,11 @@ async function download(job, format) {
 
 export function initJobs() {
   async function remove(job) {
-    const yes = await confirmDialog({title: 'Delete this job?', message: job.Name + ' and its results will be removed.',
-      confirmLabel: 'Delete'});
+    const yes = await confirmDialog({title: 'Excluir esta busca?', message: '"' + job.Name + '" e seus resultados serão removidos.',
+      confirmLabel: 'Excluir'});
     if (!yes) return;
     const response = await api('DELETE', '/api/v1/jobs/' + job.ID);
-    say(response.ok ? 'Deleted.' : 'Could not delete it.', response.ok ? 'ok' : 'bad');
+    say(response.ok ? 'Busca excluída.' : 'Não foi possível excluir.', response.ok ? 'ok' : 'bad');
     refresh();
   }
 
@@ -35,7 +35,7 @@ export function initJobs() {
       const list = JSON.parse(text) || [];
       const cards = list.map(job => jobCard(job, {onDownload: download, onDelete: remove}));
       if (shown === null) for (const card of cards) card.classList.add('enter');  // fade in once, on arrival
-      if (!list.length) cards.push(el('li', 'card empty', 'No jobs yet. Start a search above.'));
+      if (!list.length) cards.push(el('li', 'card empty', 'Nenhuma busca ainda. Comece uma acima.'));
       $('jobs').replaceChildren(...cards);
       shown = text;
     } catch (e) {

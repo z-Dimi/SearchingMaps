@@ -3,9 +3,10 @@ import {api} from './api.js';
 import {$, say} from './dom.js';
 import {createCombobox} from './components/combobox.js';
 import {renderTags} from './components/tags.js';
+import {translateMessage} from './format.js';
 import {openModal, showTab} from './components/modal.js';
 
-const notInList = text => say('"' + text + '" is not in the list. Type a few letters, then pick from it.', 'bad');
+const notInList = text => say('"' + text + '" não está na lista. Digite algumas letras e escolha uma opção.', 'bad');
 
 function addCategories(types, url) {  // Google's own category names, cached for 30 days, as text only
   const store = 'gmskit-categories', month = 30 * 86400000, base = s => s.toLowerCase().replace(/s$/, '');
@@ -46,7 +47,7 @@ export function initSearchForm({types, categories, onStarted}) {
       clearTimeout(timer);
       timer = setTimeout(async () => {
         try {
-          const response = await api('GET', '/api/v1/cities?q=' + encodeURIComponent(q));
+          const response = await api('GET', '/api/v1/cities?country=BR&q=' + encodeURIComponent(q));
           if (!response.ok) return;
           const found = await response.json();
           if (q === $('where').value.trim() && document.activeElement === $('where')) show(found);  // else a newer lookup is coming
@@ -57,9 +58,9 @@ export function initSearchForm({types, categories, onStarted}) {
   });
 
   function jobFor(city) {  // one job per city, its map centred on that city
-    const keywords = whats.map(w => w + ' in ' + city.label);
+    const keywords = whats.map(w => w + ' em ' + city.label);
     const body = {
-      name: Array.from(keywords[0] + (keywords.length > 1 ? ' +' + (keywords.length - 1) + ' more' : '')).slice(0, 200).join(''),
+      name: Array.from(keywords[0] + (keywords.length > 1 ? ' +' + (keywords.length - 1) + ' mais' : '')).slice(0, 200).join(''),
       keywords, lang: $('lang').value.trim().toLowerCase(),
       country: $('country').value.trim().toLowerCase() || city.country.toLowerCase(),
       lat: city.lat, lon: city.lon, zoom: +$('zoom').value || 15, depth: +$('depth').value, max_time: +$('max_time').value,
@@ -89,31 +90,31 @@ export function initSearchForm({types, categories, onStarted}) {
     for (const box of [$('what'), $('where')]) {
       if (box.value.trim()) {
         box.focus();
-        return say('"' + box.value.trim() + '" is not picked yet. Pick it from the list, or clear the box.', 'bad');
+        return say('"' + box.value.trim() + '" ainda não foi escolhido. Selecione na lista ou limpe o campo.', 'bad');
       }
     }
     if (!whats.length || !wheres.length) {
       (whats.length ? $('where') : $('what')).focus();
-      return say('Pick at least one business type and one city from the lists.', 'bad');
+      return say('Escolha pelo menos um tipo de negócio e uma cidade nas listas.', 'bad');
     }
     if (showInvalid()) return;
     const go = $('go');
     go.disabled = true;
-    go.textContent = 'Starting…';
+    go.textContent = 'Iniciando…';
     let started = 0;
     try {
       for (const city of wheres) {
         const response = await api('POST', '/api/v1/jobs', jobFor(city)), data = await response.json();
-        if (!response.ok) return say('Not started' + (started ? ' after ' + started + ' job(s)' : '') + ': ' + data.message, 'bad');
+        if (!response.ok) return say('Não iniciada' + (started ? ' depois de ' + started + ' busca(s)' : '') + ': ' + translateMessage(data.message), 'bad');
         started++;
       }
-      say(started === 1 ? 'Started. It runs in the background, and the list below updates by itself.'
-        : 'Started ' + started + ' jobs, one per city. They run one after another, and the list below updates by itself.', 'ok');
+      say(started === 1 ? 'Busca iniciada. Ela roda em segundo plano e a lista abaixo se atualiza sozinha.'
+        : started + ' buscas iniciadas, uma por cidade. Elas rodam em sequência e a lista abaixo se atualiza sozinha.', 'ok');
     } catch (e) {
       say(e.message, 'bad');
     } finally {
       go.disabled = false;
-      go.textContent = 'Start scraping';
+      go.textContent = 'Iniciar busca';
       onStarted();
     }
   });

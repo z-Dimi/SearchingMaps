@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SearchingMaps</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23D4232D%27 d=%27M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/ui/css/tokens.css">
@@ -9,112 +9,112 @@
 </head><body>
 <header class="topbar"><div class="wrap">
   <span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>SearchingMaps</span>
-  <span class="topbar-end"><button type="button" class="btn btn-ghost" id="open-key" data-open="dlg-key" aria-haspopup="dialog" hidden>API key</button>
+  <span class="topbar-end"><button type="button" class="btn btn-ghost" id="open-key" data-open="dlg-key" aria-haspopup="dialog" hidden>Chave de API</button>
     <span class="version">v__VERSION__</span></span>
 </div></header>
 <main class="wrap">
 <section class="hero">
-  <h1>Find businesses on Google Maps</h1>
-  <p>Pick what and where, and download names, phones, websites, emails and social profiles.</p>
+  <h1>Encontre empresas no Google Maps</h1>
+  <p>Escolha o que e onde, e baixe nomes, telefones, sites, e-mails e redes sociais.</p>
 </section>
 
 <section class="card" aria-labelledby="h-new">
-<div class="section-head"><h2 id="h-new">New search</h2></div>
+<div class="section-head"><h2 id="h-new">Nova busca</h2></div>
 <form id="f" class="form">
   <div class="columns">
-    <div class="field"><label for="what">What</label><div class="combo">
+    <div class="field"><label for="what">O quê</label><div class="combo">
       <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="what" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="what-opts"
-          autocomplete="off" placeholder="e.g. Dentists"></div>
-      <ul class="opts" id="what-opts" role="listbox" aria-label="Business types" hidden></ul></div>
+          autocomplete="off" placeholder="ex.: Dentistas"></div>
+      <ul class="opts" id="what-opts" role="listbox" aria-label="Tipos de negócio" hidden></ul></div>
       <div class="tags" id="whats"></div></div>
-    <div class="field"><label for="where">Where</label><div class="combo">
+    <div class="field"><label for="where">Onde</label><div class="combo">
       <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
         <circle cx="12" cy="9.5" r="2.5"/></svg>
         <input id="where" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-opts"
-          autocomplete="off" placeholder="e.g. Austin"></div>
-      <ul class="opts" id="where-opts" role="listbox" aria-label="Cities" hidden></ul></div>
+          autocomplete="off" placeholder="ex.: Curitiba"></div>
+      <ul class="opts" id="where-opts" role="listbox" aria-label="Cidades" hidden></ul></div>
       <div class="tags" id="wheres"></div></div>
   </div>
-  <p class="hint">Pick from the lists; add as many as you like. Each business type is searched in each city, one job per city.</p>
+  <p class="hint">Escolha nas listas, quantos quiser. Cada tipo de negócio é buscado em cada cidade, com uma busca por cidade.</p>
 
-  <fieldset class="collect"><legend>Collect</legend>
-    <label class="chip"><input type="checkbox" id="email" checked> Emails</label>
+  <fieldset class="collect"><legend>Coletar</legend>
+    <label class="chip"><input type="checkbox" id="email" checked> E-mails</label>
     <div class="collect-choice">
-      <label class="chip"><input type="checkbox" id="socials" checked> Social accounts</label>
+      <label class="chip"><input type="checkbox" id="socials" checked> Redes sociais</label>
       <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-socials-help" aria-haspopup="dialog"
-        aria-label="About social accounts and scrape speed">?</button>
+        aria-label="Sobre redes sociais e velocidade">?</button>
     </div>
     <div class="collect-choice">
-      <label class="chip"><input type="checkbox" id="browser-sites"> Render websites</label>
+      <label class="chip"><input type="checkbox" id="browser-sites"> Renderizar sites</label>
       <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-browser-help" aria-haspopup="dialog"
-        aria-label="About website rendering and scrape speed">?</button>
+        aria-label="Sobre renderização de sites e velocidade">?</button>
     </div>
   </fieldset>
 
   <div class="actions">
-    <button class="btn btn-primary" id="go">Start scraping</button>
-    <button type="button" class="btn btn-secondary" data-open="dlg-advanced" aria-haspopup="dialog">Advanced settings</button>
+    <button class="btn btn-primary" id="go">Iniciar busca</button>
+    <button type="button" class="btn btn-secondary" data-open="dlg-advanced" aria-haspopup="dialog">Configurações avançadas</button>
     <p id="msg" role="status" aria-live="polite"></p>
   </div>
 
   <dialog class="modal" id="dlg-advanced" aria-labelledby="h-advanced">
-    <div class="modal-head"><h2 id="h-advanced">Advanced settings</h2>
-      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+    <div class="modal-head"><h2 id="h-advanced">Configurações avançadas</h2>
+      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
     <div class="tabs" role="tablist">
-      <button type="button" class="btn tab" role="tab" data-tab="panel-location" aria-controls="panel-location" aria-selected="true">Location</button>
-      <button type="button" class="btn tab" role="tab" data-tab="panel-advanced" aria-controls="panel-advanced" aria-selected="false">Advanced</button>
+      <button type="button" class="btn tab" role="tab" data-tab="panel-location" aria-controls="panel-location" aria-selected="true">Localização</button>
+      <button type="button" class="btn tab" role="tab" data-tab="panel-advanced" aria-controls="panel-advanced" aria-selected="false">Avançado</button>
       <button type="button" class="btn tab" role="tab" data-tab="panel-proxies" aria-controls="panel-proxies" aria-selected="false">Proxies</button>
     </div>
     <div class="fields" id="panel-location" role="tabpanel">
-      <p class="wide hint">Each job centres the map on its city.</p>
+      <p class="wide hint">Cada busca centraliza o mapa na sua cidade.</p>
       <label class="field" for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
-      <label class="field" for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}" required></label>
-      <label class="field" for="country">Country (optional)<input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
+      <label class="field" for="lang">Idioma<input id="lang" value="pt" maxlength="2" pattern="[A-Za-z]{2}" required></label>
+      <label class="field" for="country">País (opcional)<input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="o da cidade"></label>
     </div>
     <div class="fields" id="panel-advanced" role="tabpanel" hidden>
-      <label class="field" for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5" required>
-        <span class="hint">About 20 places each.</span></label>
-      <label class="field" for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600" required></label>
-      <label class="field" for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
-        <span class="hint">0 to 5; about 2-4 s more per place.</span></label>
-      <label class="chip wide"><input type="checkbox" id="verify"> Check each email's domain (MX record) and drop the ones that do not exist</label>
+      <label class="field" for="depth">Profundidade<input id="depth" type="number" min="1" max="1000" value="5" required>
+        <span class="hint">Cerca de 20 lugares por nível.</span></label>
+      <label class="field" for="max_time">Tempo limite (segundos)<input id="max_time" type="number" min="1" max="86400" value="600" required></label>
+      <label class="field" for="reviews">Avaliações por lugar<input id="reviews" type="number" min="0" max="5" value="0">
+        <span class="hint">De 0 a 5; cerca de 2 a 4 s a mais por lugar.</span></label>
+      <label class="chip wide"><input type="checkbox" id="verify"> Verificar o domínio de cada e-mail (registro MX) e descartar os inexistentes</label>
     </div>
     <div class="fields" id="panel-proxies" role="tabpanel" hidden>
-      <label class="field wide" for="proxies">One per line
-        <textarea id="proxies" rows="4" autocomplete="off" placeholder="e.g. http://user:pass@proxy.example.com:8000"></textarea>
-        <span class="hint">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
-        and one Google refuses goes through the next. Passwords show as ***.</span></label>
+      <label class="field wide" for="proxies">Um por linha
+        <textarea id="proxies" rows="4" autocomplete="off" placeholder="ex.: http://usuario:senha@proxy.exemplo.com:8000"></textarea>
+        <span class="hint">http:// ou https://, com ou sem usuario:senha; socks5:// sem login. As buscas se revezam,
+        e a que o Google recusar passa para o próximo. Senhas aparecem como ***.</span></label>
     </div>
-    <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Done</button></div>
+    <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Concluir</button></div>
   </dialog>
 </form>
 </section>
 
 <section aria-labelledby="h-jobs">
-  <div class="section-head"><h2 id="h-jobs">Jobs</h2></div>
+  <div class="section-head"><h2 id="h-jobs">Minhas buscas</h2></div>
   <ul class="job-list" id="jobs"></ul>
 </section>
 </main>
 
 <dialog class="modal" id="dlg-socials-help" aria-labelledby="h-socials-help">
-  <div class="modal-head"><h2 id="h-socials-help">Social accounts</h2>
-    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-head"><h2 id="h-socials-help">Redes sociais</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
   <div class="modal-body">
-    <p>Finds Instagram, Facebook, LinkedIn, TikTok, YouTube and X profile links on each business website.</p>
-    <p>Website checks may slow the scrape compared with collecting Maps listings alone. Pages already fetched for emails are reused.</p>
-    <p>Turn this option off when you do not need social accounts.</p>
+    <p>Procura no site de cada empresa os links de Instagram, Facebook, LinkedIn, TikTok, YouTube e X.</p>
+    <p>Visitar os sites deixa a busca mais lenta do que coletar só os dados do Maps. Páginas já abertas para e-mails são reaproveitadas.</p>
+    <p>Desmarque se você não precisa de redes sociais.</p>
   </div>
 </dialog>
 
 <dialog class="modal" id="dlg-browser-help" aria-labelledby="h-browser-help">
-  <div class="modal-head"><h2 id="h-browser-help">Render websites</h2>
-    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-head"><h2 id="h-browser-help">Renderizar sites</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
   <div class="modal-body">
-    <p>Retries websites when the quick website check finds no email addresses or social profile links. Needs Playwright installed.</p>
-    <p>This can slow the scrape. Browser retries share a 30-second budget per job, plus cleanup time. Leave this off for the fastest run.</p>
+    <p>Abre o site em um navegador quando a verificação rápida não encontra e-mails nem redes sociais. Exige o Playwright instalado.</p>
+    <p>Deixa a busca mais lenta. Essas novas tentativas dividem 30 segundos por busca, mais o tempo de encerramento. Deixe desligado para ir mais rápido.</p>
   </div>
 </dialog>
 
@@ -122,16 +122,16 @@
   <h2 id="confirm-title"></h2>
   <p class="muted" id="confirm-message"></p>
   <div class="modal-foot">
-    <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+    <button type="button" class="btn btn-secondary" data-close>Cancelar</button>
     <button type="button" class="btn btn-primary" data-confirm></button>
   </div>
 </dialog>
 
 <dialog class="modal" id="dlg-key" aria-labelledby="h-key">
-  <div class="modal-head"><h2 id="h-key">API key</h2>
-    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Close">&times;</button></div>
-  <label class="field" for="key">This engine needs its key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
-  <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Done</button></div>
+  <div class="modal-head"><h2 id="h-key">Chave de API</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
+  <label class="field" for="key">Este motor exige a chave (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
+  <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Concluir</button></div>
 </dialog>
 <script type="application/json" id="config">__CONFIG__</script>
 <script type="module" src="/ui/js/main.js"></script></body></html>
