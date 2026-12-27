@@ -31,19 +31,12 @@ for _stream in (sys.stdout, sys.stderr):  # ✓ and accented names on a Windows 
 VERSION = "2.5.2"
 MARK = f"gmskit-engine/{VERSION}"  # X-Engine header: tells scripts/engine.py this engine from others
 REPO = "https://github.com/Mahanaicoach/google-maps-scraper-kit"
-# The web UI's sponsor box: the browser reads this static file from GitHub (cached a day, no
-# tracking), so the sponsors it lists change without anyone updating their copy of the kit.
-SPONSORS = "https://raw.githubusercontent.com/Mahanaicoach/google-maps-scraper-kit/master/assets/sponsors/sponsors.json"
-# The web UI's update notice: the browser asks GitHub for the kit's latest release once a day (a
-# public JSON endpoint, nothing about the user in the request) and shows a line when it is newer
-# than this copy. Nothing updates itself: the line says to run scripts/update.sh.
-RELEASES = "https://api.github.com/repos/Mahanaicoach/google-maps-scraper-kit/releases/latest"
 # The web UI's What and Where boxes offer only these, so nobody searches for a business type or a
 # place that does not exist: presets/business-types.json (hand-picked; add a niche there) and
 # presets/cities.tsv.gz (GeoNames cities1000, CC BY 4.0: name, region, country code, lat, lon, biggest first).
 # What also offers Google Business Profile's category names (4,053, US English) from
 # lobstrio/google-business-categories, pinned to one commit. The browser loads that list from GitHub,
-# like the sponsor box; the kit ships no copy, because that repository has no licence file.
+# and the kit ships no copy, because that repository has no licence file.
 CATEGORIES = ("https://raw.githubusercontent.com/lobstrio/google-business-categories/"
               "4ee1c4788d07c812a32986177c2a51c28957062f/data/google-business-categories.txt")
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "presets")
@@ -360,10 +353,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, OPENAPI)
         if path == "/":
             csp = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
-                   "connect-src 'self' https://raw.githubusercontent.com https://api.github.com; img-src 'self' data:; "
+                   "connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; "
                    "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
-            page = webui.render_page({"version": VERSION, "types": TYPES, "categories": CATEGORIES,
-                                      "sponsors": SPONSORS, "releases": RELEASES}).encode()
+            page = webui.render_page({"version": VERSION, "types": TYPES, "categories": CATEGORIES}).encode()
             return self.reply(200, page, "text/html; charset=utf-8", [("Content-Security-Policy", csp)])
         found = webui.asset(path)
         if found:

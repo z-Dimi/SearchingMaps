@@ -3,6 +3,7 @@
 import os, re, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import serve  # noqa: E402
 import test_engine  # noqa: E402 - its Server base class: a real engine on a free local port
 
 
@@ -29,6 +30,16 @@ class Assets(test_engine.Server):
         csp = r.getheader("Content-Security-Policy")
         self.assertIn("script-src 'self';", csp)
         self.assertNotIn("unsafe", csp)
+
+    def test_no_sponsor_github_or_docs_links(self):
+        code, body, r = self.call("GET", "/")
+        shown = body.decode() + "".join(self.call("GET", path)[1].decode() for path in serve.webui.ASSETS
+                                        if path.endswith((".js", ".css")))
+        for gone in ("Supported by", "sponsor", "github.com/Mahanaicoach", "Star on GitHub", "/api/docs",
+                     "releases/latest"):
+            self.assertNotIn(gone, shown)
+        self.assertIn("connect-src 'self' https://raw.githubusercontent.com;", r.getheader("Content-Security-Policy"))
+        self.assertEqual(self.call("GET", "/api/docs")[0], 200)
 
 
 class AssetsWithKey(test_engine.Server):
