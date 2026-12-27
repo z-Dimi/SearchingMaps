@@ -5,6 +5,7 @@ import json, os, shutil, sys, tempfile, threading, time, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import browser, jobs, serve  # noqa: E402
+import test_engine  # noqa: E402
 from cdp import Page  # noqa: E402
 
 COLLECT_ERRORS = """window.__errors = [];
@@ -208,6 +209,78 @@ class Live(unittest.TestCase):
         self.open()
         self.wait("document.querySelector('#dlg-key').open")
         self.assertEqual(self.js("document.activeElement.id"), "key")
+
+    def job_with_a_place(self):
+        jid = self.create_job("Cafés em Curitiba")
+        place = jobs.to_row(test_engine.place(1, title="Café <Um>", phone="+55 41 3333-4444"), "k")
+        self.store.append(jid, [place], jobs.fields({}))
+        self.fail_job(jid, "")
+        self.open()
+        self.wait("!!document.querySelector('.job-card [data-action=download]')")
+        return jid
+
+    def test_a_picked_suggestion_stays_marked_and_a_second_click_unpicks_it(self):
+        self.open()
+        for box, text in (("#what", "Dentistas"), ("#where", "Curitiba")):
+            self.type_and_pick(box, text)
+            first = f"document.querySelector('{box}-opts').firstChild"
+            self.assertFalse(self.js(f"document.querySelector('{box}-opts').hidden"), box)
+            self.assertEqual(self.js(f"{first}.getAttribute('aria-selected')"), "true", box)
+            self.assertIn("✓", self.js(f"getComputedStyle({first}, '::after').content"))
+            self.assertEqual(self.js(f"document.querySelector('{box}').value"), text)
+            self.js(f"{first}.dispatchEvent(new MouseEvent('mousedown', {{bubbles: true, cancelable: true}}))")
+            self.assertEqual(self.js(f"{first}.getAttribute('aria-selected')"), "false", box)
+            self.assertEqual(self.js(f"document.querySelector('{box}s').childElementCount"), 0, box)
+            self.press_enter(box)
+            self.assertIn("✓", self.js(f"document.querySelector('{box}s').textContent"))
+            self.js(f"document.querySelector('{box}').blur()")
+            self.assertEqual(self.js(f"document.querySelector('{box}').value"), "", box)
+
+    def test_download_modal_saves_each_format(self):
+        jid = self.job_with_a_place()
+        folder = os.path.join(self.dir, "downloads")
+        self.browser.cdp.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": folder})
+        for ext, start in (("csv", b"\xef\xbb\xbfNome;"), ("xlsx", b"PK"), ("json", b"["), ("txt", b"\xef\xbb\xbf1 empresa")):
+            self.js("document.querySelector('[data-action=download]').click()")
+            self.wait("document.querySelector('#dlg-download').open")
+            self.js(f"document.querySelector('#dlg-download [data-format={ext}]').click()")
+            path = os.path.join(folder, f"cafes-em-curitiba-{jid[:8]}-leads.{ext}")
+            for _ in range(100):
+                if os.path.exists(path):
+                    break
+                time.sleep(0.1)
+            with open(path, "rb") as f:
+                self.assertTrue(f.read().startswith(start), ext)
+            self.assertFalse(self.js("document.querySelector('#dlg-download').open"))
+
+    def test_open_in_sheets_copies_the_rows_and_opens_a_new_sheet(self):
+        self.job_with_a_place()
+        self.js("""window.__opened = []; window.open = url => { __opened.push(url); return null; };
+            navigator.clipboard.write = async items => {
+              window.__html = await (await items[0].getType('text/html')).text();
+              window.__plain = await (await items[0].getType('text/plain')).text(); };""")
+        self.js("document.querySelector('[data-action=sheet]').click()")
+        self.wait("document.querySelector('#dlg-sheet').open")
+        self.assertIn("Ctrl+V", self.js("document.querySelector('#dlg-sheet').textContent"))
+        self.js("document.querySelector('#sheet-go').click()")
+        self.wait("__opened.length === 1")
+        self.assertEqual(self.js("__opened"), ["https://sheets.new"])
+        self.assertIn("Café &lt;Um&gt;", self.js("__html"))
+        self.assertIn("data-sheets-value", self.js("__html"))
+        self.assertEqual(self.js("__plain.split('\\n').length"), 2)
+        self.assertIn("\t+55 41 3333-4444\t", self.js("__plain"))
+
+    def test_download_sheet_rests_on_the_bottom_edge(self):
+        self.job_with_a_place()
+        for width, height in ((1280, 900), (375, 812), (375, 420)):
+            self.page.send("Emulation.setDeviceMetricsOverride",
+                           {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+            self.js("document.querySelector('[data-action=download]').click()")
+            self.js("document.querySelector('#dlg-download').getAnimations().forEach(a => a.finish())")
+            top, bottom, view = self.js("(r => [r.top, r.bottom, innerHeight])(document.querySelector('#dlg-download').getBoundingClientRect())")
+            self.assertGreaterEqual(top, 0, (width, height))
+            self.assertAlmostEqual(bottom, view, delta=1, msg=(width, height))
+            self.js("document.querySelector('#dlg-download').close()")
 
 
 if __name__ == "__main__":

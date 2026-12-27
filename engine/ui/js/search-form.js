@@ -30,16 +30,24 @@ export function initSearchForm({types, categories, onStarted}) {
   const whats = [], wheres = [];  // picked business types, picked cities {label, lat, lon, country}
   addCategories(types, categories);
 
-  createCombobox({
+  function flip(list, box, value, same) {  // picks, or unpicks what was already picked
+    const i = list.findIndex(same);
+    if (i < 0) list.push(value);
+    else list.splice(i, 1);
+    renderTags(box, list);
+  }
+
+  const what = createCombobox({
     input: $('what'), listbox: $('what-opts'), onError: notInList,
     source: (q, show) => {  // names that start with q first, then the rest; 50 at most
       show(matchTypes(types, q).slice(0, 50).map(t => ({label: t})));
     },
-    choose: item => { if (!whats.includes(item.label)) whats.push(item.label); renderTags($('whats'), whats); },
+    isPicked: item => whats.includes(item.label),
+    toggle: item => flip(whats, $('whats'), item.label, w => w === item.label),
   });
 
   let timer = 0;
-  createCombobox({
+  const where = createCombobox({
     input: $('where'), listbox: $('where-opts'), onError: notInList,
     source: (q, show) => {  // the biggest cities that start with q
       clearTimeout(timer);
@@ -52,7 +60,8 @@ export function initSearchForm({types, categories, onStarted}) {
         } catch (e) { say(e.message, 'bad'); }
       }, 120);
     },
-    choose: city => { if (!wheres.some(w => w.label === city.label)) wheres.push(city); renderTags($('wheres'), wheres); },
+    isPicked: city => wheres.some(w => w.label === city.label),
+    toggle: city => flip(wheres, $('wheres'), city, w => w.label === city.label),
   });
 
   function jobFor(city) {  // one job per city, its map centred on that city
@@ -85,6 +94,8 @@ export function initSearchForm({types, categories, onStarted}) {
   $('f').noValidate = true;  // checked by showInvalid
   $('f').addEventListener('submit', async ev => {
     ev.preventDefault();
+    what.settle();
+    where.settle();
     for (const box of [$('what'), $('where')]) {
       if (box.value.trim()) {
         box.focus();

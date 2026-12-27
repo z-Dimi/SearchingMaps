@@ -127,6 +127,37 @@
   </div>
 </dialog>
 
+<dialog class="modal sheet" id="dlg-download" aria-labelledby="h-download">
+  <div class="modal-head"><h2 id="h-download">Baixar resultados</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
+  <p class="muted" id="download-name"></p>
+  <div class="formats">
+    <button type="button" class="btn btn-secondary format" data-format="csv"><strong>CSV</strong><span class="hint">Excel e outros programas</span></button>
+    <button type="button" class="btn btn-secondary format" data-format="xlsx"><strong>XLSX</strong><span class="hint">Planilha do Excel</span></button>
+    <button type="button" class="btn btn-secondary format" data-format="json"><strong>JSON</strong><span class="hint">Para programadores</span></button>
+    <button type="button" class="btn btn-secondary format" data-format="txt"><strong>TXT</strong><span class="hint">Texto simples, uma ficha por empresa</span></button>
+  </div>
+  <label class="chip"><input type="checkbox" id="download-all"> Incluir todas as colunas</label>
+</dialog>
+
+<dialog class="modal" id="dlg-sheet" aria-labelledby="h-sheet">
+  <div class="modal-head"><h2 id="h-sheet">Abrir no Google Planilhas</h2>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
+  <div class="modal-body">
+    <p id="sheet-count"></p>
+    <ol class="steps">
+      <li>Clique no botão abaixo: os dados são copiados e abre uma planilha em branco.</li>
+      <li>Na planilha, clique na célula <strong>A1</strong>.</li>
+      <li>Aperte <strong>Ctrl+V</strong> (no Mac, <strong>⌘+V</strong>).</li>
+    </ol>
+    <p id="sheet-status" role="status"></p>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-secondary" data-close>Fechar</button>
+    <button type="button" class="btn btn-primary" id="sheet-go">Copiar e abrir planilha</button>
+  </div>
+</dialog>
+
 <dialog class="modal" id="dlg-key" aria-labelledby="h-key">
   <div class="modal-head"><h2 id="h-key">Chave de API</h2>
     <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>

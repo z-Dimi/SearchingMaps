@@ -55,7 +55,10 @@
   box-shadow: var(--shadow-overlay);
 }
 .opts li { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); cursor: pointer; }
-.opts li:hover, .opts li[aria-selected=true] { background: rgb(212 35 45 / .22); }
+.opts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); border: 1px solid transparent; }
+.opts li:hover, .opts li.active { background: var(--color-surface); }
+.opts li[aria-selected=true] { border-color: var(--color-primary); background: rgb(212 35 45 / .16); }
+.opts li[aria-selected=true]::after { content: "✓"; font-weight: 700; color: var(--color-accent-text); }
 
 /* chips and tags */
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
@@ -96,6 +99,17 @@
 .tab { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-sm); border-radius: 0; border-width: 0 0 2px; color: var(--color-muted); }
 @media (min-width: 560px) { .tab { flex: 0 0 auto; padding-inline: var(--space-lg); } }
 .tab[aria-selected=true] { color: var(--color-text); border-bottom-color: var(--color-primary); }
+
+/* download and spreadsheet */
+.modal.sheet { margin-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; }
+.modal.sheet[open] { animation: slide-up var(--speed-base) ease-out; }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
+.formats { display: grid; gap: var(--space-sm); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-lg) 0; }
+.format { flex-direction: column; align-items: flex-start; gap: 0; padding: var(--space-md) var(--space-lg); text-align: left; }
+.format strong { font-size: 1rem; }
+#download-name { overflow-wrap: anywhere; }
+.steps { display: grid; gap: var(--space-sm); margin: 0; padding-left: var(--space-xl); color: var(--color-muted); }
+.steps strong { color: var(--color-text); }
 
 /* job list */
 .job-list { display: grid; gap: var(--space-md); }

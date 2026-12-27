@@ -69,17 +69,30 @@ O servidor não liga sozinho depois de reiniciar o computador (com Docker, liga 
 
 ## Como usar
 
-1. Em **O quê**, digite algumas letras e escolha o tipo de negócio na lista (ex.: Dentistas).
-2. Em **Onde**, escolha a cidade. Sem digitar nada, aparecem as maiores do Brasil.
+1. Em **O quê**, digite algumas letras e clique no tipo de negócio (ex.: Dentistas). A opção escolhida
+   fica contornada, com ✓; clique de novo para desmarcar. Dá para marcar várias em seguida.
+2. Em **Onde**, faça o mesmo com a cidade. Sem digitar nada, aparecem as maiores do Brasil.
 3. Marque o que coletar: **E-mails**, **Redes sociais** e, se precisar, **Renderizar sites**.
-4. Clique em **Iniciar busca**. Você pode escolher vários tipos e cidades: vira uma busca por cidade.
-5. Em **Minhas buscas**, acompanhe o progresso e baixe o resultado.
+4. Clique em **Iniciar busca**. Cada cidade vira uma busca.
+5. Em **Minhas buscas**, acompanhe o progresso e use **Baixar** ou **Abrir planilha**.
 
-| Botão | O que traz |
+### Baixar
+
+| Formato | O que sai |
 |---|---|
-| **CSV de leads** | nome, telefone, e-mails, site, categoria, endereço, nota, número de avaliações e redes sociais |
-| **CSV completo** | todas as colunas coletadas (horários, coordenadas, fotos e outras) |
-| **JSON** | os mesmos dados em JSON |
+| **CSV** | separado por `;` e com acentos corretos, pronto para o Excel em português |
+| **XLSX** | planilha com cabeçalho fixo e filtro |
+| **JSON** | os mesmos dados para programas |
+| **TXT** | uma ficha legível por empresa |
+
+Por padrão vêm os leads: nome, telefone, e-mails, site, categoria, endereço, nota, número de avaliações e
+redes sociais. Marque **Incluir todas as colunas** para horários, coordenadas, fotos e o restante.
+
+### Abrir no Google Planilhas
+
+Clique em **Abrir planilha** e depois em **Copiar e abrir planilha**. Os dados são copiados e abre o
+[sheets.new](https://sheets.new); na planilha, clique em **A1** e aperte **Ctrl+V** (no Mac, ⌘+V).
+O sheets.new não aceita dados pelo endereço, por isso o colar é manual. Nada é enviado por login ou chave.
 
 ### Configurações avançadas
 
@@ -176,6 +189,7 @@ Mais detalhes, em inglês, no [SETUP.md](SETUP.md).
 ```
 engine/            motor (Python, só biblioteca padrão) e API
 engine/webui.py    monta a página e entrega os arquivos da interface
+engine/export.py   gera CSV, XLSX, JSON, TXT e as linhas para a planilha
 engine/ui/         interface: index.html, css/, js/ (com js/components/) e fontes
 engine/presets/    tipos de negócio (inglês e português) e cidades
 scripts/           ligar o servidor, buscar pelo terminal, filtrar resultados
@@ -192,6 +206,7 @@ O visual segue o [DESIGN.md](DESIGN.md), no [formato aberto do Google](https://g
 ```bash
 python3 engine/test_engine.py       # motor e API (sem rede)
 python3 engine/test_webui.py        # arquivos da interface
+python3 engine/test_export.py       # arquivos para baixar
 python3 engine/test_ui_live.py      # interface em um Chrome real
 node --test engine/test_ui_format.mjs
 python3 scripts/test_scrape.py      # linha de comando

@@ -34,6 +34,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python scripts/test_scrape.py
       - run: python engine/test_webui.py
+      - run: python engine/test_export.py
       - run: python engine/test_ui_live.py
       - run: node --test engine/test_ui_format.mjs
       - run: python engine/test_cdp.py

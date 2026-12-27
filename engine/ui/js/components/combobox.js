@@ -1,8 +1,9 @@
-// A text box that takes only picks from its own list: arrows move, Enter or a click picks.
+// A text box that takes only picks from its own list: arrows move, Enter or a click picks or unpicks. The list
+// stays open and marks what is picked, so several can be chosen in a row.
 import {el, say, $} from '../dom.js';
 
-export function createCombobox({input, listbox, source, choose, onError}) {
-  let items = [], active = -1, stale = false;
+export function createCombobox({input, listbox, source, toggle, isPicked, onError}) {
+  let items = [], active = -1, stale = false, used = false;  // used: something was picked with the text in the box
 
   function show(list) {
     items = list; active = list.length ? 0 : -1; stale = false;
@@ -20,21 +21,35 @@ export function createCombobox({input, listbox, source, choose, onError}) {
   }
 
   function mark() {
-    [...listbox.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    [...listbox.children].forEach((li, i) => {
+      li.setAttribute('aria-selected', String(isPicked(items[i])));
+      li.classList.toggle('active', i === active);
+    });
     if (active < 0) return input.removeAttribute('aria-activedescendant');
     input.setAttribute('aria-activedescendant', listbox.id + '-' + active);
     listbox.children[active].scrollIntoView({block: 'nearest'});
   }
 
-  function pick(i) { choose(items[i]); input.value = ''; say('', ''); source('', show); }
+  function pick(i) {
+    toggle(items[i]);
+    active = i;
+    used = true;
+    say('', '');
+    mark();
+  }
+
+  function settle() {  // text that led to a pick is done with; text that led to none stays, to be pointed out
+    if (used) input.value = '';
+    used = false;
+  }
 
   input.addEventListener('input', () => {  // the list shown belongs to the old text until the source answers
-    items = []; active = -1; stale = true; mark();
+    items = []; active = -1; stale = true; used = false; listbox.replaceChildren(); mark();
     if ($('msg').className === 'bad') say('', '');
     source(input.value.trim(), show);
   });
   input.addEventListener('focus', () => source(input.value.trim(), show));
-  input.addEventListener('blur', () => show([]));
+  input.addEventListener('blur', () => { settle(); show([]); });
   input.addEventListener('keydown', ev => {
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault();
@@ -49,4 +64,6 @@ export function createCombobox({input, listbox, source, choose, onError}) {
       show([]);
     }
   });
+
+  return {settle};
 }

@@ -10,7 +10,7 @@ function action(container, label, name, style, run) {
   container.appendChild(button);
 }
 
-export function jobCard(job, {onDownload, onDelete}) {
+export function jobCard(job, {onDownload, onSheet, onDelete}) {
   const card = el('li', 'card job-card');
   const progress = job.Progress || {}, {state, detail} = describeProgress(job);
 
@@ -34,9 +34,8 @@ export function jobCard(job, {onDownload, onDelete}) {
 
   const actions = el('div', 'job-actions');
   if (job.Status !== 'pending' || progress.places) {
-    action(actions, 'CSV de leads', 'leads', 'btn-secondary', () => onDownload(job, 'leads'));
-    action(actions, 'CSV completo', 'csv', 'btn-secondary', () => onDownload(job, 'csv'));
-    action(actions, 'JSON', 'json', 'btn-secondary', () => onDownload(job, 'json'));
+    action(actions, 'Baixar', 'download', 'btn-secondary', () => onDownload(job));
+    action(actions, 'Abrir planilha', 'sheet', 'btn-secondary', () => onSheet(job));
   }
   action(actions, 'Excluir', 'delete', 'btn-ghost', () => onDelete(job));
   card.appendChild(actions);

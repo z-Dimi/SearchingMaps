@@ -20,7 +20,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import browser, jobs, webui  # noqa: E402
+import browser, export, jobs, webui  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):  # ✓ and accented names on a Windows cp1252 console
     try:
@@ -315,7 +315,16 @@ class Handler(BaseHTTPRequestHandler):
         name = file_name(self.server.store.get(jid) if data is not None else None, jid or "")
         if data is None:
             return self.fail(404, "no results for this job (yet)")
-        fmt = urllib.parse.parse_qs(query).get("format", ["csv"])[0]
+        args = urllib.parse.parse_qs(query)
+        kind = args.get("export", [""])[0]
+        if kind:  # the web UI's files; "leads" or every column
+            if kind not in export.KINDS:
+                return self.fail(400, "export must be one of: " + ", ".join(export.KINDS))
+            everything = args.get("columns", [""])[0] == "all"
+            body, ctype, ext = export.export(data, kind, everything)
+            return self.reply(200, body, ctype,
+                              [("Content-Disposition", f'attachment; filename="{name}{"" if everything else "-leads"}.{ext}"')])
+        fmt = args.get("format", ["csv"])[0]
         if fmt == "json":  # the same rows, every value a string, as in the CSV
             rows = list(csv.DictReader(io.StringIO(data.decode("utf-8", "replace"))))
             return self.reply(200, json.dumps(rows, ensure_ascii=False).encode(), "application/json; charset=utf-8",
