@@ -1,7 +1,7 @@
 // The web UI's pure functions: node --test engine/test_ui_format.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {translateMessage, describeProgress} from './ui/js/format.js';
+import {translateMessage, describeProgress, matchTypes} from './ui/js/format.js';
 
 test('traduz mensagens conhecidas, inclusive juntas', () => {
   assert.equal(
@@ -30,4 +30,12 @@ test('progresso em português', () => {
     {state: 'Em andamento', detail: 'busca 1 de 2 · 5 lugares'});
   assert.deepEqual(describeProgress({Status: 'ok', Progress: {places: 1}}), {state: 'Concluída', detail: '1 lugar'});
   assert.deepEqual(describeProgress({Status: 'pending'}), {state: 'Na fila', detail: ''});
+});
+
+test('tipos são encontrados sem acento, os que começam pelo texto primeiro', () => {
+  const types = ['Clínicas odontológicas', 'Salões de beleza', 'Day spas', 'Spas', 'Imobiliárias'];
+  assert.deepEqual(matchTypes(types, 'clinica'), ['Clínicas odontológicas']);
+  assert.deepEqual(matchTypes(types, 'saloes'), ['Salões de beleza']);
+  assert.deepEqual(matchTypes(types, 'IMOBILIARIAS'), ['Imobiliárias']);
+  assert.deepEqual(matchTypes(types, 'spa'), ['Spas', 'Day spas']);
 });

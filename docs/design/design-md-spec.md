@@ -1,4 +1,4 @@
-<!-- Fonte: https://github.com/google-labs-code/design.md (docs/spec.md), licença Apache 2.0, (c) Google LLC. Cópia sem alterações. -->
+<!-- Fonte: https://github.com/google-labs-code/design.md (docs/spec.md), licença Apache 2.0 (texto em LICENSES/Apache-2.0.txt), (c) Google LLC. Cópia sem alterações. -->
 <!-- Generated from spec.mdx + spec-config.ts | version: alpha -->
 <!-- Do not edit directly. Run `bun run spec:gen` to regenerate. -->
 

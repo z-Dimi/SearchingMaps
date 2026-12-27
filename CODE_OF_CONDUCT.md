@@ -59,8 +59,8 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported privately to the maintainer, [@Mahanaicoach](https://github.com/Mahanaicoach),
-through GitHub's [private reporting form](https://github.com/Mahanaicoach/google-maps-scraper-kit/security/advisories/new).
+reported privately to the maintainer, [@z-Dimi](https://github.com/z-Dimi),
+through GitHub's [private reporting form](https://github.com/z-Dimi/SearchingMaps/security/advisories/new).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

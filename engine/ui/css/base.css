@@ -31,6 +31,7 @@ h1 { font: var(--text-display); letter-spacing: -.02em; }
 h2 { font: var(--text-title); letter-spacing: -.01em; }
 a { color: inherit; }
 input, textarea, button { font: inherit; color: inherit; }
+::placeholder { color: var(--color-muted); opacity: 1; }
 :focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

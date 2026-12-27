@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Update this kit to the latest version from github.com/Mahanaicoach/google-maps-scraper-kit.
+# Update this kit to the latest version from github.com/z-Dimi/SearchingMaps.
 # Works whether you cloned the original repo or your own fork. Your own commits
 # are kept: git merges the update into them.
 #
 #   bash scripts/update.sh
 set -euo pipefail
 
-UPSTREAM="https://github.com/Mahanaicoach/google-maps-scraper-kit.git"
+UPSTREAM="https://github.com/z-Dimi/SearchingMaps.git"
 BRANCH="master"
 
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -56,7 +56,7 @@ if ! git merge-base HEAD "upstream/$BRANCH" >/dev/null; then
   else
     echo "This copy shares no history with the original (it was made with 'Use this template',"
     echo "or it is a shallow clone), so git can't merge updates into it."
-    echo "See what changed: https://github.com/Mahanaicoach/google-maps-scraper-kit/commits/$BRANCH"
+    echo "See what changed: https://github.com/z-Dimi/SearchingMaps/commits/$BRANCH"
     exit 1
   fi
 fi

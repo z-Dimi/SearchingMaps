@@ -71,6 +71,31 @@ class Portuguese(test_engine.Server):
             self.assertIn(text, page)
 
 
+class Fork(unittest.TestCase):
+    """This repository, not the project it came from: updates, CI and licences."""
+
+    def read(self, *path):
+        kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(kit, *path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_updates_come_from_this_repository(self):
+        for path in (("scripts", "engine.py"), ("scripts", "update.sh")):
+            text = self.read(*path)
+            self.assertIn("z-Dimi/SearchingMaps", text, path)
+            self.assertNotIn("Mahanaicoach", text, path)
+
+    def test_ci_does_not_look_for_removed_links(self):
+        for name in ("tests.yml", "engine-live.yml"):
+            self.assertNotIn("Mahanaicoach", self.read(".github", "workflows", name), name)
+
+    def test_the_copied_spec_comes_with_its_licence(self):
+        self.assertIn("Apache License", self.read("LICENSES", "Apache-2.0.txt"))
+
+    def test_placeholders_use_the_muted_colour(self):
+        self.assertIn("::placeholder { color: var(--color-muted)", self.read("engine", "ui", "css", "base.css"))
+
+
 class AssetsWithKey(test_engine.Server):
     key = "s3cret"
 

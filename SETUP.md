@@ -44,7 +44,7 @@ python3 --version       # Windows: py --version. Should print 3.9 or newer
 
 If someone shared the folder with you, `cd` into it:
 ```bash
-cd google-maps-scraper-kit
+cd SearchingMaps
 ```
 To clone it from GitHub instead: `git clone https://github.com/z-Dimi/SearchingMaps.git && cd SearchingMaps`.
 
@@ -101,9 +101,9 @@ separate job lists, so jobs started in one do not show in the other.
 python3 scripts/engine.py status  # should print ✓ Running on http://localhost:8080
 ```
 
-When a newer kit is released, `status` adds a line (`↑ Kit v2.3.0 is out ... bash scripts/update.sh`) and the
-web UI shows the same under its title. Both ask GitHub's releases endpoint once a day, with nothing about
-you in the request; `SCRAPER_NO_UPDATE_CHECK=1` in `.env` turns the check off. Nothing updates itself.
+When a newer version is released, `status` adds a line (`↑ Kit vX.Y.Z is out ... bash scripts/update.sh`).
+It asks GitHub's releases endpoint once a day, with nothing about you in the request;
+`SCRAPER_NO_UPDATE_CHECK=1` in `.env` turns the check off. Nothing updates itself.
 
 It prints `✓ Running on http://localhost:<port>` only when the kit's own engine answers (it checks the
 engine's `X-Engine` header, so another program on the port cannot fool it). The engine also serves a
@@ -281,14 +281,14 @@ drives it through the kit's own scripts with its normal shell access.
 **Option A: open the folder in Claude Code.** The skill and four slash commands load automatically.
 
 ```bash
-cd google-maps-scraper-kit
+cd SearchingMaps
 claude            # start Claude Code inside this folder
 ```
 
 **Option B: install the skill into an agent you already use.**
 
 ```bash
-npx skills add mahanaicoach/google-maps-scraper-kit
+npx skills add z-Dimi/SearchingMaps
 ```
 
 The engine ships with the kit, so with Option B install the kit too (step 1) and start the engine

@@ -25,13 +25,13 @@ around any of these checks is in scope.
 
 The engine sends no telemetry. It contacts Google Maps; for email or socials jobs, the businesses'
 own websites; and for `verify_emails` jobs, Google's public DNS (`dns.google`). The web UI page in
-your browser also loads two files from `raw.githubusercontent.com`: the sponsor list
-(`sponsors.json`) and the business category list. A request to anywhere else is in scope.
+your browser also loads one file from `raw.githubusercontent.com`: the business category list. A
+request to anywhere else is in scope.
 
 ## Where to report
 
 Use GitHub's private
-[security advisory form](https://github.com/Mahanaicoach/google-maps-scraper-kit/security/advisories/new).
+[security advisory form](https://github.com/z-Dimi/SearchingMaps/security/advisories/new).
 Do not open a public issue for security problems.
 
 ## Out of scope

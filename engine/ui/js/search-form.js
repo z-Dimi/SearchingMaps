@@ -3,7 +3,7 @@ import {api} from './api.js';
 import {$, say} from './dom.js';
 import {createCombobox} from './components/combobox.js';
 import {renderTags} from './components/tags.js';
-import {translateMessage} from './format.js';
+import {matchTypes, translateMessage} from './format.js';
 import {openModal, showTab} from './components/modal.js';
 
 const notInList = text => say('"' + text + '" não está na lista. Digite algumas letras e escolha uma opção.', 'bad');
@@ -33,9 +33,7 @@ export function initSearchForm({types, categories, onStarted}) {
   createCombobox({
     input: $('what'), listbox: $('what-opts'), onError: notInList,
     source: (q, show) => {  // names that start with q first, then the rest; 50 at most
-      q = q.toLowerCase();
-      const hit = types.filter(t => t.toLowerCase().includes(q)), first = hit.filter(t => t.toLowerCase().startsWith(q));
-      show(first.concat(hit.filter(t => !first.includes(t))).slice(0, 50).map(t => ({label: t})));
+      show(matchTypes(types, q).slice(0, 50).map(t => ({label: t})));
     },
     choose: item => { if (!whats.includes(item.label)) whats.push(item.label); renderTags($('whats'), whats); },
   });

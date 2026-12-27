@@ -42,7 +42,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.com' http://localhost:8080/api/v1/jobs)" = 421
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.com' -X POST -d '{}' http://localhost:8080/api/v1/jobs)" = 403
           curl -s -X POST -d '{}' http://localhost:8080/api/v1/jobs | grep -q 'missing name'
-          curl -s http://localhost:8080/ | grep -q 'github.com/Mahanaicoach/google-maps-scraper-kit'
+          curl -s http://localhost:8080/ | grep -q '/ui/js/main.js'
           curl -s http://localhost:8080/api/docs | grep -q '<code>reviews_max</code>'
           if curl -s http://localhost:8080/api/docs | grep -q '<script'; then exit 1; fi  # set -e ignores a "!" line
           curl -s http://localhost:8080/api/openapi.json | grep -q '"openapi"'

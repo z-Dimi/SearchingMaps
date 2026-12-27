@@ -182,6 +182,33 @@ class Live(unittest.TestCase):
         self.js("document.querySelector('[data-open=dlg-advanced]').click()")
         self.assertTrue(self.js("(t => t.scrollWidth <= t.clientWidth)(document.querySelector('.tabs'))"))
 
+    def test_engine_down_says_so_in_portuguese_and_clears_when_it_is_back(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("window.__fetch = fetch; window.fetch = () => Promise.reject(new TypeError('Failed to fetch'))")
+        self.wait("document.querySelector('#msg').textContent.includes('não respondeu')")
+        self.js("window.fetch = __fetch")
+        self.wait("document.querySelector('#msg').textContent === ''")
+
+    def test_failed_delete_says_so(self):
+        self.create_job("busca A")
+        self.open()
+        self.wait("!!document.querySelector('.job-card button')")
+        self.js("window.fetch = () => Promise.reject(new TypeError('Failed to fetch'))")
+        self.js("document.querySelector('.job-card [data-action=delete]').click()")
+        self.js("document.querySelector('#msg').textContent = ''")
+        self.js("document.querySelector('#dlg-confirm [data-confirm]').click()")
+        self.wait("document.querySelector('#msg').textContent.includes('não respondeu')")
+        self.assertEqual(self.js("__errors"), [])
+
+    def test_key_modal_focuses_the_key_box(self):
+        for s in self.servers:
+            s.api_key = "s3cret"
+        self.open()
+        self.wait("document.querySelector('#dlg-key').open")
+        self.assertEqual(self.js("document.activeElement.id"), "key")
+
 
 if __name__ == "__main__":
     unittest.main()

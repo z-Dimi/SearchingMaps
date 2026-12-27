@@ -60,6 +60,7 @@ Depois abra **http://localhost:8080**.
 
 | Para | Comando (use `py` no Windows) |
 |---|---|
+| Atualizar | `git pull` e depois reinicie |
 | Ver se está rodando | `python3 scripts/engine.py status` |
 | Reiniciar | `python3 scripts/engine.py restart` |
 | Parar | `python3 scripts/engine.py stop` |

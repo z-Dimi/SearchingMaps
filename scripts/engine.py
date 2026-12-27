@@ -37,8 +37,8 @@ _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # HTTP
 PY = "py" if os.name == "nt" else "python3"  # what the user types; the README says `py` on Windows
 # `status` tells the user when a newer kit is released: one request a day to GitHub's public releases
 # endpoint (nothing about the user in it), cached here. It only prints; scripts/update.sh updates.
-RELEASES = "https://api.github.com/repos/Mahanaicoach/google-maps-scraper-kit/releases/latest"
-RELEASE_PAGE = "https://github.com/Mahanaicoach/google-maps-scraper-kit/releases/latest"
+RELEASES = "https://api.github.com/repos/z-Dimi/SearchingMaps/releases/latest"
+RELEASE_PAGE = "https://github.com/z-Dimi/SearchingMaps/releases/latest"
 UPDATE_CACHE = os.path.join(HOME, "update-check.json")
 
 

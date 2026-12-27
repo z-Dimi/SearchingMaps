@@ -7,6 +7,13 @@ export function fileName(job) {  // "bakery-in-portland-or-c063a815": after the 
   return (s || 'results') + '-' + job.ID.slice(0, 8);
 }
 
+const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function matchTypes(types, query) {  // accents and case ignored; names that start with the text first
+  const q = plain(query), hits = types.map(name => [name, plain(name)]).filter(([, key]) => key.includes(q));
+  return [...hits.filter(([, key]) => key.startsWith(q)), ...hits.filter(([, key]) => !key.startsWith(q))].map(([name]) => name);
+}
+
 const places = n => n + (n === 1 ? ' lugar' : ' lugares');
 
 export function describeProgress(job) {
