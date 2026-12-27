@@ -13,12 +13,13 @@
 </p>
 
 <p align="center">
-  <a href="#início-rápido"><b>Início rápido</b></a> ·
+  <a href="#como-clonar-e-rodar"><b>Como clonar e rodar</b></a> ·
   <a href="#como-usar"><b>Como usar</b></a> ·
   <a href="#linha-de-comando"><b>Linha de comando</b></a> ·
   <a href="#configuração"><b>Configuração</b></a> ·
   <a href="#problemas-comuns"><b>Problemas comuns</b></a> ·
-  <a href="#créditos-e-licença"><b>Licença</b></a>
+  <a href="#licença"><b>Licença</b></a> ·
+  <a href="#créditos"><b>Créditos</b></a>
 </p>
 
 Escolha **o que** procurar e **onde**, e baixe uma lista com nome, telefone, site, e-mail, endereço,
@@ -27,41 +28,58 @@ chave de API e sem instalar pacotes Python. A interface é em português, com te
 
 ![Tela do SearchingMaps](docs/screenshots/tela.png)
 
-## Início rápido
+## Como clonar e rodar
 
-Você precisa de **Python 3.9 ou mais novo**, **git** e do **Google Chrome** (Chromium, Edge ou Brave
-também servem; sem nenhum deles, o primeiro `start` baixa um Chrome de teste, cerca de 100 MB).
+### 1. Instale o que precisa (uma vez só)
 
-### Windows
+| Programa | Para quê | Onde baixar | Conferir no terminal |
+|---|---|---|---|
+| **git** | clonar o projeto | https://git-scm.com/downloads | `git --version` |
+| **Python 3.9+** | rodar o servidor | https://www.python.org/downloads (no Windows, marque **Add python.exe to PATH**) | `py --version` no Windows, `python3 --version` nos demais |
+| **Google Chrome** | fazer as buscas (Edge, Brave ou Chromium também servem) | https://www.google.com/chrome | |
 
-```powershell
+Sem nenhum desses navegadores, o primeiro `start` baixa um Chrome de teste (cerca de 100 MB).
+
+### 2. Clone o repositório
+
+```bash
 git clone https://github.com/z-Dimi/SearchingMaps.git
 cd SearchingMaps
+```
+
+Sem git? Na página do GitHub, clique em **Code → Download ZIP**, extraia e abra o terminal dentro da pasta.
+
+### 3. Ligue o servidor
+
+**Windows (PowerShell)**
+
+```powershell
 py scripts/engine.py start
 ```
 
-### macOS e Linux
+**macOS e Linux**
 
 ```bash
-git clone https://github.com/z-Dimi/SearchingMaps.git
-cd SearchingMaps
 python3 scripts/engine.py start
 ```
 
-### Docker (sem instalar Python nem Chrome)
+Quando aparecer `Engine running`, abra **http://localhost:8080** no navegador. Não há nada para instalar
+com `pip` nem `npm`, e nenhuma chave para configurar.
+
+### Alternativa: com Docker
+
+Com o [Docker Desktop](https://www.docker.com/products/docker-desktop) aberto, sem instalar Python nem Chrome:
 
 ```bash
-git clone https://github.com/z-Dimi/SearchingMaps.git
-cd SearchingMaps
 docker compose up -d
 ```
 
-Depois abra **http://localhost:8080**.
+### Depois
 
 | Para | Comando (use `py` no Windows) |
 |---|---|
-| Atualizar | `git pull` e depois reinicie |
 | Ver se está rodando | `python3 scripts/engine.py status` |
+| Atualizar | `git pull` e depois reinicie |
 | Reiniciar | `python3 scripts/engine.py restart` |
 | Parar | `python3 scripts/engine.py stop` |
 
@@ -75,6 +93,15 @@ O servidor não liga sozinho depois de reiniciar o computador (com Docker, liga 
 3. Marque o que coletar: **E-mails**, **Redes sociais** e, se precisar, **Renderizar sites**.
 4. Clique em **Iniciar busca**. Cada cidade vira uma busca.
 5. Em **Minhas buscas**, acompanhe o progresso e use **Baixar** ou **Abrir planilha**.
+
+Passe o mouse no **?** de cada opção para saber o que ela faz.
+
+| Estado | Significado |
+|---|---|
+| ⏳ Na fila | esperando a busca anterior terminar |
+| ⏸️ Processando... | buscando agora |
+| ✅ Concluído | terminou; os arquivos estão prontos |
+| ❌ Erro | falhou; o motivo aparece no card |
 
 ### Baixar
 
@@ -221,19 +248,29 @@ python3 scripts/test_scrape.py      # linha de comando
 - Não use para spam nem para monitorar pessoas.
 - O servidor é para uso local. Não o exponha na internet.
 
-## Créditos e licença
+## Licença
 
-O SearchingMaps é uma versão modificada do
-[Google Maps Scraper Kit](https://github.com/Mahanaicoach/google-maps-scraper-kit), criado por Mahan
-([@Mahanaicoach](https://github.com/Mahanaicoach)). O motor de busca, a API, os scripts e a skill são
-dele; veja [CREDITS.md](CREDITS.md).
-
-**Modificações feitas em dezembro de 2026:** interface nova em português, separada em componentes,
-com modais e tema escuro; fonte Inter; tipos de negócio em português; cidades do Brasil como sugestão;
-remoção dos blocos de patrocínio e dos links externos da tela.
-
-Licença [AGPL-3.0](LICENSE). Você pode usar, modificar e hospedar. Se deixar outras pessoas usarem sua
-versão, inclusive pela internet, precisa disponibilizar o código-fonte completo sob a mesma licença.
+[AGPL-3.0](LICENSE). Você pode usar, modificar e hospedar. Se deixar outras pessoas usarem sua versão,
+inclusive pela internet, precisa disponibilizar o código-fonte completo sob a mesma licença.
 A [licença comercial](COMMERCIAL.md) é oferecida pelo autor original.
 
 O nome Google Maps pertence ao Google. Este projeto não é afiliado ao Google.
+
+## Créditos
+
+Este projeto foi **refeito a partir do
+[Google Maps Scraper Kit](https://github.com/Mahanaicoach/google-maps-scraper-kit)**, de Mahan
+([@Mahanaicoach](https://github.com/Mahanaicoach)). Todo o crédito pelo motor de busca, pela API, pelos
+scripts e pela skill é dele.
+
+| Veio do projeto original | Refizemos aqui (dezembro de 2026) |
+|---|---|
+| Motor de busca com Chrome headless e API | Interface nova em português, separada em componentes |
+| Scripts de linha de comando e filtros | Tema escuro, fonte Inter, modais e design system |
+| Skill e comandos do Claude Code | Sugestões marcáveis e ajuda nas opções |
+| Lista de cidades e de tipos de negócio | Tipos em português e cidades do Brasil |
+| Exportação em CSV e JSON | Baixar em XLSX e TXT e abrir no Google Planilhas |
+
+Créditos de terceiros do projeto original (incluindo gosom/google-maps-scraper, GeoNames e Chrome for
+Testing) estão em [CREDITS.md](CREDITS.md). Fonte [Inter](https://rsms.me/inter/), de Rasmus Andersson
+(SIL OFL). Formato [DESIGN.md](https://github.com/google-labs-code/design.md), do Google (Apache 2.0).

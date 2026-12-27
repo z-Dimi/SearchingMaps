@@ -27,8 +27,8 @@ test('mensagem desconhecida passa sem mudança', () => assert.equal(translateMes
 test('progresso em português', () => {
   assert.deepEqual(
     describeProgress({Status: 'working', Progress: {stage: 'search', keywords_done: 0, keywords_total: 2, places: 5}}),
-    {state: 'Em andamento', detail: 'busca 1 de 2 · 5 lugares'});
-  assert.deepEqual(describeProgress({Status: 'ok', Progress: {places: 1}}), {state: 'Concluída', detail: '1 lugar'});
+    {state: 'Processando...', detail: 'busca 1 de 2 · 5 lugares'});
+  assert.deepEqual(describeProgress({Status: 'ok', Progress: {places: 1}}), {state: 'Concluído', detail: '1 lugar'});
   assert.deepEqual(describeProgress({Status: 'pending'}), {state: 'Na fila', detail: ''});
 });
 

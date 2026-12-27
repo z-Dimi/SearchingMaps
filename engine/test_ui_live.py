@@ -172,7 +172,7 @@ class Live(unittest.TestCase):
         self.open()
         self.wait("!!document.querySelector('.job-card button')")
         card = self.js("document.querySelector('.job-card').textContent")
-        for text in ("Falhou", "parou no tempo limite", "Excluir"):
+        for text in ("Erro", "parou no tempo limite", "Excluir"):
             self.assertIn(text, card)
 
     def test_modal_tabs_fit_a_375px_screen(self):
@@ -281,6 +281,63 @@ class Live(unittest.TestCase):
             self.assertGreaterEqual(top, 0, (width, height))
             self.assertAlmostEqual(bottom, view, delta=1, msg=(width, height))
             self.js("document.querySelector('#dlg-download').close()")
+
+    def mouse_over(self, selector):
+        x, y = self.js(f"(r => [r.x + r.width / 2, r.y + r.height / 2])(document.querySelector('{selector}').getBoundingClientRect())")
+        self.page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
+
+    def shown(self, selector):
+        return self.js(f"document.querySelector('{selector}').getClientRects().length > 0")
+
+    def test_help_icon_sits_in_its_chip_and_shows_the_text_on_hover(self):
+        self.open()
+        for box, text in (("socials", "Instagram"), ("browser-sites", "Playwright")):
+            icon, tip = f"label.chip:has(#{box}) .help", f"#{box}-help"
+            self.assertTrue(self.js(f"!!document.querySelector('{icon}')"), box)
+            self.assertFalse(self.shown(tip), box)
+            self.mouse_over(icon)
+            self.assertTrue(self.shown(tip), box)
+            self.assertIn(text, self.js(f"document.querySelector('{tip}').textContent"))
+            self.mouse_over("h1")
+            self.assertFalse(self.shown(tip), box)
+            checked = self.js(f"document.querySelector('#{box}').checked")
+            self.js(f"document.querySelector('{icon}').click()")
+            self.assertEqual(self.js(f"document.querySelector('#{box}').checked"), checked, "the icon never toggles")
+
+    def test_help_text_fits_a_narrow_screen(self):
+        for width in (375, 620, 768):
+            self.page.send("Emulation.setDeviceMetricsOverride",
+                           {"width": width, "height": 812, "deviceScaleFactor": 1, "mobile": width < 600})
+            self.open()
+            for box in ("socials", "browser-sites"):
+                self.js(f"document.querySelector('label.chip:has(#{box}) .help').focus()")
+                left, right = self.js(f"(r => [r.left, r.right])(document.querySelector('#{box}-help').getBoundingClientRect())")
+                self.assertGreaterEqual(left, 0, (width, box))
+                self.assertLessEqual(right, width, (width, box))
+                self.js("document.activeElement.blur()")
+                self.assertFalse(self.shown(f"#{box}-help"))
+
+    def test_suggestions_have_space_between_them(self):
+        self.open()
+        self.type_and_pick("#what", "Dent")
+        gap = self.js("(([a, b]) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom)(document.querySelectorAll('#what-opts li'))")
+        self.assertGreaterEqual(gap, 8)
+
+    def test_open_in_sheets_button_is_red(self):
+        self.job_with_a_place()
+        self.assertIn("rgb(212, 35, 45)",
+                      self.js("getComputedStyle(document.querySelector('[data-action=sheet]')).backgroundImage"))
+
+    def test_status_badges_have_an_icon_and_a_word(self):
+        done, broken, running = self.create_job("a"), self.create_job("b"), self.create_job("c")
+        self.create_job("d")
+        self.store.update(done, "ok", "")
+        self.fail_job(broken, "x")
+        self.store.update(running, "working", "")
+        self.open()
+        self.wait("document.querySelectorAll('.job-card').length === 4")
+        badges = self.js("[...document.querySelectorAll('.state')].map(b => b.textContent)")
+        self.assertEqual(sorted(badges), sorted(["✅Concluído", "❌Erro", "⏸️Processando...", "⏳Na fila"]))
 
 
 if __name__ == "__main__":

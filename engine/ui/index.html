@@ -43,14 +43,20 @@
   <fieldset class="collect"><legend>Coletar</legend>
     <label class="chip"><input type="checkbox" id="email" checked> E-mails</label>
     <div class="collect-choice">
-      <label class="chip"><input type="checkbox" id="socials" checked> Redes sociais</label>
-      <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-socials-help" aria-haspopup="dialog"
-        aria-label="Sobre redes sociais e velocidade">?</button>
+      <label class="chip"><input type="checkbox" id="socials" checked> Redes sociais
+        <span class="help" tabindex="0" role="img" aria-label="Sobre redes sociais" aria-describedby="socials-help">?</span></label>
+      <div class="tip" id="socials-help" role="tooltip" hidden>
+        <p>Procura no site de cada empresa os links de Instagram, Facebook, LinkedIn, TikTok, YouTube e X.</p>
+        <p>Visitar os sites deixa a busca mais lenta. Páginas já abertas para e-mails são reaproveitadas.</p>
+      </div>
     </div>
     <div class="collect-choice">
-      <label class="chip"><input type="checkbox" id="browser-sites"> Renderizar sites</label>
-      <button type="button" class="btn btn-secondary btn-icon info-button" data-open="dlg-browser-help" aria-haspopup="dialog"
-        aria-label="Sobre renderização de sites e velocidade">?</button>
+      <label class="chip"><input type="checkbox" id="browser-sites"> Renderizar sites
+        <span class="help" tabindex="0" role="img" aria-label="Sobre renderização de sites" aria-describedby="browser-sites-help">?</span></label>
+      <div class="tip" id="browser-sites-help" role="tooltip" hidden>
+        <p>Abre o site em um navegador quando a verificação rápida não encontra e-mails nem redes sociais. Exige o Playwright instalado.</p>
+        <p>Deixa a busca mais lenta: são até 30 segundos a mais por busca. Deixe desligado para ir mais rápido.</p>
+      </div>
     </div>
   </fieldset>
 
@@ -98,25 +104,6 @@
   <ul class="job-list" id="jobs"></ul>
 </section>
 </main>
-
-<dialog class="modal" id="dlg-socials-help" aria-labelledby="h-socials-help">
-  <div class="modal-head"><h2 id="h-socials-help">Redes sociais</h2>
-    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
-  <div class="modal-body">
-    <p>Procura no site de cada empresa os links de Instagram, Facebook, LinkedIn, TikTok, YouTube e X.</p>
-    <p>Visitar os sites deixa a busca mais lenta do que coletar só os dados do Maps. Páginas já abertas para e-mails são reaproveitadas.</p>
-    <p>Desmarque se você não precisa de redes sociais.</p>
-  </div>
-</dialog>
-
-<dialog class="modal" id="dlg-browser-help" aria-labelledby="h-browser-help">
-  <div class="modal-head"><h2 id="h-browser-help">Renderizar sites</h2>
-    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="Fechar">&times;</button></div>
-  <div class="modal-body">
-    <p>Abre o site em um navegador quando a verificação rápida não encontra e-mails nem redes sociais. Exige o Playwright instalado.</p>
-    <p>Deixa a busca mais lenta. Essas novas tentativas dividem 30 segundos por busca, mais o tempo de encerramento. Deixe desligado para ir mais rápido.</p>
-  </div>
-</dialog>
 
 <dialog class="modal" id="dlg-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
   <h2 id="confirm-title"></h2>

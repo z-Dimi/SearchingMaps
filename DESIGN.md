@@ -139,9 +139,11 @@ modais, `full` para chips e barra de progresso.
 ## Components
 
 - **Botão principal:** um por tela, com degradê.
+- **Botão de destaque:** o mesmo degradê em tamanho pequeno, para "Abrir planilha" no card da busca.
+- **Ajuda:** um "?" pequeno dentro do chip; o texto aparece só ao passar o mouse ou focar.
 - **Botão secundário e fantasma:** ações de apoio (baixar, configurar, cancelar).
 - **Chip:** opção marcável ou item escolhido (removível).
-- **Card de busca:** nome, data, estado por extenso, progresso e ações.
+- **Card de busca:** nome, data, estado com ícone (✅ ❌ ⏸️ ⏳) e por extenso, progresso e ações.
 - **Modal:** `<dialog>` nativo, fecha com Esc, com Enter nos campos e no botão de fechar.
 
 Movimento: 150 ms em hover, 250 ms em modal, 400 ms no fade de entrada. Nada se move com
@@ -149,7 +151,7 @@ Movimento: 150 ms em hover, 250 ms em modal, 400 ms no fade de entrada. Nada se 
 
 ## Do's and Don'ts
 
-- Faça: mostrar sempre o estado em texto ("Concluída", "Falhou"), nunca só por cor.
+- Faça: mostrar sempre o estado em texto ("Concluído", "Erro"), com um ícone, nunca só por cor.
 - Faça: manter foco visível em tudo que é clicável.
 - Não faça: introduzir cores, raios ou espaços fora dos tokens.
 - Não faça: usar vermelho como decoração em texto corrido.

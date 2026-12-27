@@ -1,5 +1,5 @@
 // Pure functions: no DOM, so Node can test them.
-const LABEL = {pending: 'Na fila', working: 'Em andamento', ok: 'Concluída', failed: 'Falhou'};
+const LABEL = {pending: 'Na fila', working: 'Processando...', ok: 'Concluído', failed: 'Erro'};
 
 export function fileName(job) {  // "bakery-in-portland-or-c063a815": after the search, plus the job id's start
   const s = (job.Name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
