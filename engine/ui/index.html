@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Maps Scraper Kit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%230b7a5b%27 d=%27M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/ui/css/tokens.css">
+<link rel="stylesheet" href="/ui/css/base.css">
+<link rel="stylesheet" href="/ui/css/layout.css">
+<link rel="stylesheet" href="/ui/css/components.css">
+</head><body><main>
+<header class="top"><h1>Google Maps Scraper Kit</h1>
+<nav><span class="mono">v__VERSION__</span><a href="/api/docs">API docs</a></nav></header>
+<div class="update" id="update" role="status" hidden><b>Kit v<span id="up-v"></span> is out</b> (this copy is v__VERSION__).
+  <a id="up-link" href="https://github.com/Mahanaicoach/google-maps-scraper-kit/releases/latest" target="_blank" rel="noopener">What changed</a> &middot;
+  update with <code>bash scripts/update.sh</code>, or <code>docker compose up -d --build</code> in Docker.</div>
+<div class="stars"><a class="gh" href="https://github.com/Mahanaicoach/google-maps-scraper-kit" target="_blank" rel="noopener"><span class="star"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z"/></svg></span>Star on GitHub</a>
+  <span>Useful? A star helps other people find this free kit.</span></div>
+<aside class="sponsors" id="sponsors" aria-label="Sponsors"><button type="button" class="sp-close" id="sp-close"
+  aria-label="Hide sponsors">&times;</button>
+  <div class="sp-head" id="sp-head" hidden>Supported by</div><div class="sp-grid" id="sp-grid" hidden></div>
+  <p class="sp-ask"><span>Support the upkeep of this free, open-source kit.</span>
+    <a class="gh" href="https://github.com/sponsors/Mahanaicoach" target="_blank" rel="noopener"><span class="heart"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 2.9 5 6.6 5c2.1 0 3.5 1.2 5.4 3.2C13.9 6.2 15.3 5 17.4 5 21.1 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>Sponsor on GitHub</a></p>
+</aside>
+<section aria-labelledby="h-new"><h2 id="h-new">New search</h2>
+<form id="f">
+  <div class="ww">
+    <div class="pick"><label for="what">What</label><div class="box">
+      <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="what" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="what-opts"
+          autocomplete="off" placeholder="e.g. Dentists"></div>
+      <ul class="opts" id="what-opts" role="listbox" aria-label="Business types" hidden></ul></div>
+      <div class="row tags" id="whats"></div></div>
+    <div class="pick"><label for="where">Where</label><div class="box">
+      <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+        <circle cx="12" cy="9.5" r="2.5"/></svg>
+        <input id="where" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="where-opts"
+          autocomplete="off" placeholder="e.g. Austin"></div>
+      <ul class="opts" id="where-opts" role="listbox" aria-label="Cities" hidden></ul></div>
+      <div class="row tags" id="wheres"></div></div>
+  </div>
+  <p class="hint soft">Pick from the lists; add as many as you like. Each business type is searched in each city, one job per city.</p>
+  <fieldset class="collect"><legend>Collect</legend>
+    <label class="chip"><input type="checkbox" id="email" checked> Emails</label>
+    <div class="collect-choice">
+      <label class="chip"><input type="checkbox" id="socials" checked> Social accounts</label>
+      <button type="button" class="info-button" popovertarget="socials-help"
+        aria-label="About social accounts and scrape speed"
+        title="Finds social profile links on business websites. Website checks may slow the scrape."><span aria-hidden="true">!</span></button>
+    </div>
+    <div class="collect-choice">
+      <label class="chip"><input type="checkbox" id="browser-sites"> Render websites (Playwright)</label>
+      <button type="button" class="info-button" popovertarget="browser-help"
+        aria-label="About website rendering and scrape speed"
+        title="Retries websites with a browser. This can slow the scrape; enable only when needed."><span aria-hidden="true">!</span></button>
+    </div>
+    <div id="socials-help" class="info-note" popover role="note" aria-label="Social account collection">
+      <strong>Social accounts</strong>
+      <p>Finds Instagram, Facebook, LinkedIn, TikTok, YouTube and X profile links on each business website.</p>
+      <p>Website checks may slow the scrape compared with collecting Maps listings alone. Pages already fetched for emails are reused.</p>
+      <p>Turn this option off when you do not need social accounts.</p>
+    </div>
+    <div id="browser-help" class="info-note" popover role="note" aria-label="Website rendering speed">
+      <strong>Render websites</strong>
+      <p>Retries websites when the quick website check finds no email addresses or social profile links.</p>
+      <p>This can slow the scrape. Browser retries share a 30-second budget per job, plus cleanup time. Leave this off for the fastest run.</p>
+    </div>
+  </fieldset>
+  <details><summary>Location and language</summary><div class="body">
+    <p class="wide soft">Each job centres the map on its city.</p>
+    <label for="zoom">Zoom<input id="zoom" type="number" min="1" max="21" value="15"></label>
+    <label for="lang">Language<input id="lang" value="en" maxlength="2" pattern="[A-Za-z]{2}"></label>
+    <label for="country"><span>Country <span class="soft">optional</span></span><input id="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="the city's"></label>
+  </div></details>
+  <details><summary>Advanced options</summary><div class="body">
+    <label for="depth">Depth<input id="depth" type="number" min="1" max="1000" value="5">
+      <span class="soft">About 20 places each.</span></label>
+    <label for="max_time">Time limit, seconds<input id="max_time" type="number" min="1" max="86400" value="600"></label>
+    <label for="reviews">Reviews per place<input id="reviews" type="number" min="0" max="5" value="0">
+      <span class="soft">0 to 5; about 2-4 s more per place.</span></label>
+    <label class="chip wide"><input type="checkbox" id="verify"> Check each email's domain (MX record) and drop the ones that do not exist</label>
+  </div></details>
+  <details><summary>Proxies</summary><div class="body">
+    <label class="wide" for="proxies">One per line
+      <textarea id="proxies" rows="3" autocomplete="off" placeholder="e.g. http://user:pass@proxy.example.com:8000"></textarea>
+      <span class="soft">http:// or https://, with or without user:pass; socks5:// without a login. Searches take turns,
+      and one Google refuses goes through the next. Passwords show as ***.</span></label>
+  </div></details>
+  <div class="go"><button class="primary" id="go">Start scraping</button><p id="msg" role="status" aria-live="polite"></p></div>
+  <label id="keybox" for="key" hidden>API key (SCRAPER_API_KEY)<input id="key" type="password" autocomplete="off"></label>
+</form></section>
+<section aria-labelledby="h-jobs"><h2 id="h-jobs">Jobs</h2>
+<div class="scroll"><table><thead><tr><th>Search</th><th>Created</th><th>Status</th><th>Results</th></tr></thead>
+<tbody id="jobs"></tbody></table></div></section>
+</main>
+<script type="application/json" id="config">__CONFIG__</script>
+<script type="module" src="/ui/js/main.js"></script></body></html>

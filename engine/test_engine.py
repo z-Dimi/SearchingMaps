@@ -501,18 +501,7 @@ class Api(Server):
         self.assertEqual((r.status, r.getheader("Connection")), (404, "close"))
         c.close()
 
-    def test_page_and_docs(self):
-        code, body, r = self.call("GET", "/")
-        csp = r.getheader("Content-Security-Policy")
-        nonce = re.search(r"'nonce-([^']+)'", csp).group(1)
-        self.assertIn(f'<script nonce="{nonce}">', body.decode())
-        self.assertIn("github.com/Mahanaicoach/google-maps-scraper-kit", body.decode())
-        self.assertIn("frame-ancestors 'none'", csp)
-        # sponsors.json from raw.githubusercontent.com and the latest release from api.github.com, nothing else
-        self.assertIn("connect-src 'self' https://raw.githubusercontent.com https://api.github.com;", csp)
-        self.assertIn("assets/sponsors/sponsors.json", body.decode())
-        self.assertIn("/releases/latest", body.decode())
-        self.assertNotRegex(body.decode(), r"\{[a-z_]+\}")  # every placeholder filled
+    def test_openapi(self):
         code, body, _ = self.call("GET", "/api/openapi.json")
         self.assertEqual(json.loads(body)["paths"]["/api/v1/jobs"]["post"]["requestBody"]["content"]["application/json"]
                          ["schema"]["required"], ["name", "keywords", "lang", "max_time"])
@@ -1284,52 +1273,6 @@ class ApiP3(Server):
         spec = json.loads(self.call("GET", "/api/openapi.json")[1])
         self.assertEqual(spec["paths"]["/api/v1/jobs"]["post"]["requestBody"]["content"]["application/json"]
                          ["schema"]["required"], ["name", "keywords", "lang", "max_time"])
-        ui = self.call("GET", "/")[1].decode()
-        self.assertIn('id="country"', ui)
-        self.assertIn('<input id="what" role="combobox"', ui)
-        self.assertIn('<input id="where" role="combobox"', ui)
-        self.assertIn("const TYPES = " + json.dumps(serve.TYPES) + ";", ui)  # the kit's own types work offline
-        self.assertIn(serve.CATEGORIES, ui)  # Google's category names: loaded by the browser from GitHub, pinned
-        self.assertRegex(serve.CATEGORIES, r"/[0-9a-f]{40}/")
-        front = ui.split("<details>")[0]  # what a beginner sees before opening a section
-        self.assertIn('<input type="checkbox" id="email" checked>', front)
-        self.assertIn('<input type="checkbox" id="socials" checked>', front)  # socials on by default
-        for el in ('id="depth"', 'id="lang"', 'id="max_time"', 'id="proxies"', 'id="reviews"'):
-            self.assertNotIn(el, front)
-            self.assertIn(el, ui)
-        self.assertEqual(ui.count("<details>"), 3)  # location and language, advanced options, proxies
-        self.assertNotIn("lobstr.io</a>", ui)
-        self.assertIn("socials: $('socials').checked", ui)
-        self.assertIn("if (proxies.length) body.proxies = proxies", ui)
-        # preset only: Enter in a box never submits; text not in a list is refused; each type is searched in
-        # each city, one job per city centred on it; downloads are named after the search; local times; a favicon
-        for rule in ("} else if (ev.key === 'Enter') {  // never submits the form", "if (active >= 0) pick(active);",
-                     "is not in the list", "is not picked yet", "whats.map(w => w + ' in ' + c.label)",
-                     "lat: c.lat, lon: c.lon", "for (const c of wheres)", "'/api/v1/cities?q=' + encodeURIComponent(q)",
-                     "stale = true", "!stale) say("):  # Enter picks nothing while a lookup for newer text is pending
-            self.assertIn(rule, ui)
-        for gone in ('id="keywords"', 'id="coords"', 'id="kwpick"', "<datalist", "Start anyway"):
-            self.assertNotIn(gone, ui)
-        self.assertIn("a.download = fileName(j) + (fmt === 'leads' ? '-leads.csv' : '.' + fmt)", ui)
-        self.assertIn("button(row, 'Leads CSV', () => download(j, 'leads'))", ui)
-        self.assertIn("toLocaleString", ui)
-        self.assertIn('<link rel="icon" href="data:image/svg+xml,', ui)
-        # as gosom: a star button, and a sponsor box that can be closed; paid sponsors in it only when
-        # sponsors.json lists one Mahan marked "ui": true, https links only, four at most
-        self.assertIn('Star on GitHub</a>', ui)
-        self.assertIn('Sponsor on GitHub</a>', ui)
-        self.assertIn('id="sp-close"', ui)
-        self.assertIn('<div class="sp-grid" id="sp-grid" hidden>', ui)
-        for rule in ("s.ui === true", "s.url.startsWith('https://')", ".slice(0, 4)", "noopener noreferrer sponsored"):
-            self.assertIn(rule, ui)
-        self.assertNotIn(".innerHTML", ui)  # sponsor text is set as text, never parsed as HTML
-        # update notice: hidden by default, filled from GitHub's latest release once a day, shown only when newer
-        self.assertIn('<div class="update" id="update" role="status" hidden>', ui)
-        for rule in ("gmskit-update", "api.github.com/repos/Mahanaicoach/google-maps-scraper-kit/releases/latest",
-                     "newer(tag, mine)", "bash scripts/update.sh"):
-            self.assertIn(rule, ui)
-        script = re.search(r"<script nonce=[^>]+>(.*)</script>", ui, re.S).group(1)
-        self.assertNotIn("'\n'", script)  # PAGE must say \\n: a bare newline in a JS string breaks the page
 
 
 class ApiKeyDocs(Server):

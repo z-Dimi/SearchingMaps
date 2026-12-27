@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""The web UI's files and the page the engine serves. Offline: no network, no Chrome."""
+import os, re, sys, unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_engine  # noqa: E402 - its Server base class: a real engine on a free local port
+
+
+class Assets(test_engine.Server):
+    def test_assets_are_served_with_fixed_types(self):
+        for path, ctype in (("/ui/js/main.js", "text/javascript; charset=utf-8"),
+                            ("/ui/css/tokens.css", "text/css; charset=utf-8"),
+                            ("/ui/fonts/inter-latin.woff2", "font/woff2")):
+            code, body, r = self.call("GET", path)
+            self.assertEqual((code, r.getheader("Content-Type")), (200, ctype), path)
+            self.assertTrue(body)
+
+    def test_only_listed_files_are_served(self):
+        for path in ("/ui/../serve.py", "/ui/%2e%2e/serve.py", "/ui/index.html", "/ui/fonts/OFL.txt", "/ui/"):
+            self.assertEqual(self.call("GET", path)[0], 404, path)
+
+    def test_page_has_no_inline_code(self):
+        code, body, r = self.call("GET", "/")
+        page = body.decode()
+        self.assertIn('<script type="module" src="/ui/js/main.js">', page)
+        self.assertNotIn("<style", page)
+        self.assertNotIn('style="', page)
+        self.assertNotIn("__", re.sub(r'<script type="application/json".*?</script>', "", page, flags=re.S))
+        csp = r.getheader("Content-Security-Policy")
+        self.assertIn("script-src 'self';", csp)
+        self.assertNotIn("unsafe", csp)
+
+
+class AssetsWithKey(test_engine.Server):
+    key = "s3cret"
+
+    def test_assets_need_no_key(self):
+        self.assertEqual(self.call("GET", "/ui/js/main.js")[0], 200)
+        self.assertEqual(self.call("GET", "/ui/fonts/inter-latin.woff2")[0], 200)
+        self.assertEqual(self.call("GET", "/api/v1/jobs")[0], 401)
+
+
+if __name__ == "__main__":
+    unittest.main()

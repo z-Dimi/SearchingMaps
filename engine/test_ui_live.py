@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""The web UI in a real headless Chrome, against a real engine whose worker is not started (jobs stay
+queued, nothing is scraped). Skipped when this machine has no Chrome."""
+import json, os, shutil, sys, tempfile, threading, unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import browser, jobs, serve  # noqa: E402
+from cdp import Page  # noqa: E402
+
+COLLECT_ERRORS = """window.__errors = [];
+addEventListener('error', e => __errors.push(String(e.message || e.target.src || e.target.href)), true);
+addEventListener('unhandledrejection', e => __errors.push(String(e.reason)));
+addEventListener('securitypolicyviolation', e => __errors.push('CSP ' + e.violatedDirective + ' ' + e.blockedURI));"""
+
+
+@unittest.skipUnless(browser.find_chrome(), "no Chrome on this machine")
+class Live(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.browser = browser.Browser(lang="pt-BR")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.store = jobs.Store(os.path.join(self.dir, "data"))
+        worker = jobs.Worker(self.store, lambda _m: None)
+        self.servers = serve.make_servers(0, self.store, worker)
+        for s in self.servers:
+            s.handle_error = lambda *_: None  # the browser drops idle connections when a tab closes
+            threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.page = Page(self.browser.cdp)
+        self.page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COLLECT_ERRORS})
+
+    def tearDown(self):
+        self.page.send("Page.close")
+        for s in self.servers:
+            s.shutdown()
+            s.server_close()
+        self.store.db.close()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    # helpers
+
+    def create_job(self, name):
+        name, data = jobs.validate({"name": name, "keywords": ["k"], "lang": "en", "max_time": 60})
+        return self.store.create(name, data)
+
+    def fail_job(self, jid, error):
+        self.store.update(jid, "failed", error)
+
+    def open(self):
+        self.page.navigate(f"http://localhost:{self.servers[0].server_address[1]}/")
+
+    def js(self, expression):
+        return self.page.eval(expression)
+
+    def wait(self, expression):
+        self.assertTrue(self.page.wait_for(expression), expression)
+
+    def type_and_pick(self, selector, text):
+        opts = f"document.querySelector('{selector}-opts')"
+        self.js(f"(() => {{ const i = document.querySelector('{selector}'); i.focus(); i.value = {json.dumps(text)};"
+                " i.dispatchEvent(new Event('input', {bubbles: true})); })()")
+        self.wait(f"!{opts}.hidden && {opts}.firstChild.textContent.startsWith({json.dumps(text)})")
+        self.press_enter(selector)
+
+    def pick(self, what, where):
+        self.type_and_pick("#what", what)
+        self.type_and_pick("#where", where)
+
+    def press_enter(self, selector):
+        self.js(f"document.querySelector('{selector}').focus()")
+        for kind in ("keyDown", "keyUp"):
+            event = {"type": kind, "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13}
+            if kind == "keyDown":
+                event["text"] = "\r"
+            self.page.send("Input.dispatchKeyEvent", event)
+
+    # tests
+
+    def test_page_boots_and_lists_jobs(self):
+        self.create_job("dentists in Austin")
+        self.open()
+        self.wait("document.querySelector('#jobs').textContent.includes('dentists in Austin')")
+        self.assertEqual(self.js("__errors"), [])
+
+    def test_picking_and_starting_creates_one_job_per_city(self):
+        self.open()
+        self.wait("document.querySelector('#jobs').childElementCount > 0")
+        self.pick("Dentists", "Austin")
+        self.js("document.querySelector('#go').click()")
+        self.wait("document.querySelector('#msg').className === 'ok'")
+        (job,) = self.store.all()
+        self.assertEqual(job["Data"]["keywords"], ["Dentists in Austin, Texas, US"])
+        self.assertEqual(self.js("__errors"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
